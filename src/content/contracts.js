@@ -11,6 +11,7 @@ export const VERIFIED_ROUTES = {
   'tracking-legacy': ['POST', '/api/wms/tracking'],
   'shipping-cost': ['POST', '/api/wms/GetShippingCost'],
   'delivery-date': ['POST', '/api/wms/getDeliveryDate'],
+  'create-article': ['POST', '/api/wms/articles'],
   'get-stock': ['POST', '/api/wms/GetStock'],
   'get-label': ['POST', '/api/wms/Getlabel'],
   documents: ['POST', '/api/wms/Documents'],

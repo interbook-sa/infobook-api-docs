@@ -44,6 +44,13 @@
       ]
     },
     {
+      "id": "articulos",
+      "title": "Artículos",
+      "items": [
+        { "type": "endpoint", "id": "create-article" }
+      ]
+    },
+    {
       "id": "stock",
       "title": "Stock",
       "items": [

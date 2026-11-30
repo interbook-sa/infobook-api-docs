@@ -6,7 +6,7 @@ La base de producción usada por los clientes es `https://apiexterna.interbook.c
 
 ## Criterio
 
-Se documenta la API genérica con la que un sistema externo opera su cuenta: autenticarse y trabajar pedidos, tracking, costos, stock, etiquetas, documentos e ingresos.
+Se documenta la API genérica con la que un sistema externo opera su cuenta: autenticarse y trabajar artículos, pedidos, tracking, costos, stock, etiquetas, documentos e ingresos.
 
 Queda afuera todo lo que es un canal ya construido (la tienda o el transporte llama a Interbook), un producto interno (TMS, colectores, moderación, tableros) o una herramienta peligrosa sin contrato de integración.
 
@@ -16,7 +16,7 @@ Queda afuera todo lo que es un canal ya construido (la tienda o el transporte ll
 
 `POST /api/auth/login/` recibe `username`, `password` y `remeberme` (con esa grafía). Compara la contraseña con el hash del usuario. Si cierra, devuelve un JWT como string JSON. Dura 1440 minutos, o 43200 si `remeberme` es true. Si las credenciales fallan, responde HTTP 200 con `Wrong username/password.`. Un body vacío termina en HTTP 500 porque lee `remeberme` sin comprobar el objeto.
 
-Las operaciones de `wmsController` pasan por `jwtAuth`. Pide `Authorization: Bearer <token>`. Si falta, no verifica o está vencido, responde HTTP 401 sin cuerpo. Los métodos `[AllowAnonymous]` saltean ese filtro y después resuelven el usuario ellos mismos: `GetShippingCost`, `GetStock` y `Getlabel`.
+Las operaciones de `wmsController` y `wmsArticlesController` pasan por `jwtAuth`. Pide `Authorization: Bearer <token>`. Si falta, no verifica o está vencido, responde HTTP 401 sin cuerpo. Los métodos `[AllowAnonymous]` saltean ese filtro y después resuelven el usuario ellos mismos: `GetShippingCost`, `GetStock` y `Getlabel`. El alta de artículos, además, responde HTTP 401 con `{ message, errors }` y el texto `Unauthorized` si el token pasó el filtro y no se pudo leer un id de usuario mayor que 0.
 
 El login viejo `POST /api/interfaces/pedidos/Login` no es este contrato. Devuelve un token de memoria de 30 minutos, con el header `tokken`, no un JWT.
 
@@ -35,6 +35,7 @@ Todas son POST. El cuerpo es JSON.
 | Tracking anterior | `/api/wms/tracking` y `/api/wms/track` | Bearer | Misma consulta, campo `codigoTracking`, respuesta `{ resultado, Error }` y nombres de columna originales. |
 | Costo de envío | `/api/wms/GetShippingCost` | Opcional | No valida campos. `pais` default `AR`. `serviceCode` está en el modelo y no se envía al procesamiento. El detalle de la tarifa no está en el C#. |
 | Fecha de entrega | `/api/wms/getDeliveryDate` | Bearer | Exige `cp4`, `grams`, `cm3` y `quantity`, con los rangos que están en el método. El éxito es el escalar del procesamiento, sin un objeto definido en la API. |
+| Alta de artículo | `/api/wms/articles` | Bearer | Crea un artículo con `ArticuloAlta.ValidarEntrada` y la plantilla de alta. El éxito es HTTP 201 con `id`, `name`, `externalCode` y `active`. La validación y el catálogo responden 400 con `{ message, errors }`. Un duplicado interno responde 409. No publica los ids de cliente, rubro, tipo ni códigos. |
 | Stock | `/api/wms/GetStock/{k?}` | Opcional | Sin usuario resoluble responde `success: true` y `response: []`, no 401. El esquema de cada artículo no está en el C#. La respuesta no copia los filtros. |
 | Etiqueta | `/api/wms/Getlabel/{q?}/{t?}` | Token o segmento `q` | Array de `deliveryNumber`. Sin usuario y sin `q`: `status = Unauthorized User` en HTTP 200. El primer pedido inexistente corta el lote. `links` y `base64` no se completan en este método. |
 | Documentos | `/api/wms/Documents` | Bearer | Alta de documentos, no consulta. Body nulo: la acción devuelve null (HTTP 204). |
@@ -63,6 +64,8 @@ Los errores de negocio del alta viajan en `messages.code` (número) y `messages.
 Quedan explícitos en cada página, no como datos inventados:
 
 - Esquema de `response` en costo de envío, consulta de pedidos y stock.
+- Catálogo de ids para el alta de artículo (cliente, tipo, rubro, subrubro, rotación, tipo de código y país). La operación los valida contra la plantilla de alta y no los lista.
+- Textos de negocio que devuelve el procedimiento del alta de artículo cuando no son un detalle interno. El C# los recorta a 500 caracteres y no los enumera.
 - Catálogo de textos de `event` en el tracking.
 - Significado numérico de `resultado` en la anulación.
 - Valores de `serviceCode`, `type` de notas y contactos, `paymentType`, `typeShippingCost` y la unidad de `m3`.

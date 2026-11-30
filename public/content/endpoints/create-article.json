@@ -1,0 +1,176 @@
+{
+  "id": "create-article",
+  "title": "Alta de artículo",
+  "nav": "Alta de artículo",
+  "summary": "Crea un artículo de la cuenta autenticada, con la misma validación que el alta interna.",
+  "method": "POST",
+  "path": "/api/wms/articles",
+  "auth": "required",
+  "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsArticlesController.cs (articles) y Models/Articulo.cs (ArticleCreateRequest, ArticuloAlta)",
+  "purpose": [
+    "Da de alta un artículo para el usuario del token. El cuerpo usa los nombres en inglés de este contrato. La API los copia sobre la plantilla de alta y persiste ese artículo.",
+    "El éxito es HTTP 201. Un rechazo de validación, de catálogo o de ubicación de picking es HTTP 400, con `message` y `errors`. No uses HTTP 200 como señal de esta operación."
+  ],
+  "notes": [
+    {
+      "tone": "warning",
+      "title": "Ids de catálogo",
+      "text": "Esta operación no lista clientes, tipos, rubros, subrubros, rotación, tipos de código ni países. Esos ids tienen que existir para el usuario. Si la plantilla de alta trae la lista, un id ausente responde HTTP 400. Si la plantilla no trae esa lista, esta validación no lo controla y el guardado puede rechazarlo después."
+    },
+    {
+      "tone": "note",
+      "title": "Lo que no enviás",
+      "text": "`active`, `afora`, `useLots`, `useSeries` y `blockDispatch` salen de la plantilla de alta cuando los omitís. `afora` de la plantilla fuera de 0, 1 o 2 queda en 0. Mandá estos campos si el alta tiene que quedar en un estado concreto."
+    }
+  ],
+  "headers": [
+    { "name": "Authorization", "required": true, "description": "`Bearer <token>` obtenido en [login](#/login)." },
+    { "name": "Content-Type", "required": true, "description": "`application/json`." }
+  ],
+  "parameters": [
+    { "name": "customerId", "in": "body", "type": "integer", "required": "yes", "description": "Cliente del artículo. Tiene que ser mayor que 0 y, si la plantilla trae clientes, estar en esa lista." },
+    { "name": "name", "in": "body", "type": "string", "required": "yes", "description": "Nombre del artículo. No puede ir vacío. Se guarda sin espacios al inicio ni al final." },
+    { "name": "externalCode", "in": "body", "type": "string", "required": "no", "description": "Código externo. Si lo omitís, no se pisa el de la plantilla. Una cadena vacía lo deja en null." },
+    { "name": "description", "in": "body", "type": "string", "required": "no", "description": "Descripción. Si la omitís, no se pisa la de la plantilla. Una cadena vacía la deja en null." },
+    { "name": "articleTypeId", "in": "body", "type": "integer", "required": "yes", "description": "Tipo de artículo. Mayor que 0 y, si la plantilla trae tipos, uno de esa lista." },
+    { "name": "categoryId", "in": "body", "type": "integer", "required": "yes", "description": "Rubro. Mayor que 0 y, si la plantilla trae rubros, uno de esa lista." },
+    { "name": "subcategoryId", "in": "body", "type": "integer", "required": "yes", "description": "Subrubro. Mayor que 0. Si la lista de subrubros indica el rubro, tiene que pertenecer a `categoryId`." },
+    { "name": "familyId", "in": "body", "type": "integer", "required": "no", "description": "Familia existente. Si es mayor que 0, se usa esta y se ignora `newFamily`. Un id que no es mayor que 0, sin `newFamily`, deja la familia vacía." },
+    { "name": "newFamily", "in": "body", "type": "string", "required": "no", "description": "Nombre de una familia nueva. Se usa cuando no hay un `familyId` mayor que 0." },
+    { "name": "collectionId", "in": "body", "type": "integer", "required": "no", "description": "Colección existente. Misma regla que `familyId`: un id mayor que 0 gana sobre `newCollection`." },
+    { "name": "newCollection", "in": "body", "type": "string", "required": "no", "description": "Nombre de una colección nueva. Se usa cuando no hay un `collectionId` mayor que 0." },
+    { "name": "purchaseUnit", "in": "body", "type": "decimal", "required": "yes", "description": "Unidad de compra. Tiene que venir informada. Cualquier decimal pasa esta validación, incluido 0 y un negativo." },
+    { "name": "dispatchUnit", "in": "body", "type": "decimal", "required": "yes", "description": "Unidad de despacho. Tiene que venir informada. Cualquier decimal pasa esta validación, incluido 0 y un negativo." },
+    { "name": "saleUnit", "in": "body", "type": "decimal", "required": "yes", "description": "Unidad de venta. Tiene que venir informada. Cualquier decimal pasa esta validación, incluido 0 y un negativo." },
+    { "name": "stockUnit", "in": "body", "type": "decimal", "required": "no", "description": "Unidad de stock. Si la omitís, no se pisa la de la plantilla." },
+    { "name": "active", "in": "body", "type": "boolean", "required": "no", "description": "Estado. `true` guarda el artículo activo (estado 4). Si lo omitís, queda activo solo cuando la plantilla trae estado 4; si no, queda inactivo (estado 3)." },
+    { "name": "afora", "in": "body", "type": "integer", "required": "no", "description": "0 es Según Cliente, 1 es Siempre y 2 es Nunca. Otro valor responde HTTP 400. Si lo omitís, se usa el de la plantilla." },
+    { "name": "useLots", "in": "body", "type": "boolean", "required": "no", "description": "Indica si el artículo usa lote. No exige que `lots` venga cargado." },
+    { "name": "useSeries", "in": "body", "type": "boolean", "required": "no", "description": "Indica si el artículo usa serie. Este contrato no recibe el detalle de series." },
+    { "name": "blockDispatch", "in": "body", "type": "boolean", "required": "no", "description": "Bloquea el despacho del artículo." },
+    { "name": "rotationTypeId", "in": "body", "type": "integer", "required": "no", "description": "Categoría de rotación. Solo se valida y se guarda si es mayor que 0. Si la plantilla trae la lista, el id tiene que estar ahí." },
+    { "name": "pickingLocationId", "in": "body", "type": "integer", "required": "no", "description": "Ubicación de picking. `0` o un valor negativo se rechaza. Sin `pickingLocationName`, este id se guarda sin consultar la lista." },
+    { "name": "pickingLocationName", "in": "body", "type": "string", "required": "no", "description": "Nombre de la ubicación de picking. Si lo enviás, la API busca ubicaciones de tipo picking del usuario. Una sola coincidencia completa el id. Si hay varias, `pickingLocationId` tiene que ser una de ellas. Cero coincidencias, o un id que no está en el resultado, responden HTTP 400." },
+    { "name": "presentations", "in": "body", "type": "Presentación[]", "required": "yes", "description": "Presentaciones del artículo. Tiene que haber al menos una con `factor` igual a 1." },
+    { "name": "lots", "in": "body", "type": "Lote[]", "required": "no", "description": "Lotes. Si lo omitís, no se pisan los de la plantilla. Un array, aunque esté vacío, reemplaza esa lista." }
+  ],
+  "groups": [
+    {
+      "title": "Presentación",
+      "description": "Cada elemento de `presentations` necesita estos datos. La presentación unitaria es la que tiene `factor` igual a 1. Podés mandar otras con otro factor.",
+      "parameters": [
+        { "name": "name", "in": "body", "type": "string", "required": "yes", "description": "Nombre de la presentación." },
+        { "name": "factor", "in": "body", "type": "decimal", "required": "yes", "description": "Factor. El alta exige que alguna presentación lo tenga en 1." },
+        { "name": "length", "in": "body", "type": "decimal", "required": "yes", "description": "Largo. La validación solo comprueba que venga informado." },
+        { "name": "width", "in": "body", "type": "decimal", "required": "yes", "description": "Ancho. La validación solo comprueba que venga informado." },
+        { "name": "height", "in": "body", "type": "decimal", "required": "yes", "description": "Alto. La validación solo comprueba que venga informado." },
+        { "name": "grams", "in": "body", "type": "decimal", "required": "yes", "description": "Peso en gramos. La validación solo comprueba que venga informado." },
+        { "name": "codes", "in": "body", "type": "Código[]", "required": "yes", "description": "Al menos un código completo. Si hay un código sin tipo o sin valor, la presentación se rechaza aunque otro código esté completo." }
+      ]
+    },
+    {
+      "title": "Código de presentación",
+      "description": "Cada elemento de `codes`.",
+      "parameters": [
+        { "name": "typeId", "in": "body", "type": "integer", "required": "yes", "description": "Tipo de identificación. Mayor que 0. Si la plantilla trae los tipos de código, tiene que estar en esa lista." },
+        { "name": "code", "in": "body", "type": "string", "required": "yes", "description": "Código. No puede ir vacío." }
+      ]
+    },
+    {
+      "title": "Lote",
+      "description": "Cada elemento de `lots`. La fecha de creación la asigna la API en UTC. No se envía en el request.",
+      "parameters": [
+        { "name": "name", "in": "body", "type": "string", "required": "yes", "description": "Nombre del lote." },
+        { "name": "countryId", "in": "body", "type": "integer", "required": "no", "description": "País. Si lo enviás, tiene que ser mayor que 0 y, si la plantilla trae países, estar en esa lista. Si lo omitís, el lote se guarda con país 1." },
+        { "name": "expiration", "in": "body", "type": "string", "required": "no", "description": "Vencimiento. Acepta `yyyy-MM-dd` o `dd/MM/yyyy`. Se guarda como `yyyy-MM-dd`. Si lo omitís, queda null." }
+      ]
+    }
+  ],
+  "request": {
+    "customerId": 1,
+    "name": "Artículo demo",
+    "externalCode": "SKU-DEMO-001",
+    "description": "Artículo de ejemplo",
+    "articleTypeId": 1,
+    "categoryId": 1,
+    "subcategoryId": 1,
+    "purchaseUnit": 1,
+    "dispatchUnit": 1,
+    "saleUnit": 1,
+    "stockUnit": 1,
+    "active": true,
+    "afora": 0,
+    "useLots": false,
+    "useSeries": false,
+    "blockDispatch": false,
+    "presentations": [
+      {
+        "name": "Unidad",
+        "factor": 1,
+        "length": 10,
+        "width": 10,
+        "height": 10,
+        "grams": 500,
+        "codes": [
+          { "typeId": 1, "code": "COD-DEMO-001" }
+        ]
+      }
+    ]
+  },
+  "responses": [
+    {
+      "title": "HTTP 201 — artículo creado",
+      "body": {
+        "id": 1001,
+        "name": "Artículo demo",
+        "externalCode": "SKU-DEMO-001",
+        "active": true
+      }
+    },
+    {
+      "title": "HTTP 400 — validación",
+      "body": {
+        "message": "Debe cargar al menos una presentación unitaria.",
+        "errors": ["Debe cargar al menos una presentación unitaria."]
+      }
+    },
+    {
+      "title": "HTTP 409 — datos duplicados",
+      "body": {
+        "message": "Ya existe un artículo con los datos indicados.",
+        "errors": ["Ya existe un artículo con los datos indicados."]
+      }
+    }
+  ],
+  "errors": [
+    { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo. Lo responde el filtro de autenticación, antes de entrar al método." },
+    { "situation": "El token no permite leer el usuario, o el id no es mayor que 0", "http": "401", "body": "`message` y `errors` con el texto `Unauthorized`." },
+    { "situation": "Body nulo", "http": "400", "body": "`El cuerpo de la solicitud es obligatorio.`" },
+    { "situation": "Un valor no tiene el tipo del campo", "http": "400", "body": "`Hay datos con un formato inválido:` y las etiquetas en español de esos campos. Si no puede nombrarlos: `El cuerpo de la solicitud no tiene un formato válido.`" },
+    { "situation": "Faltan datos generales", "http": "400", "body": "Un elemento de `errors`: `Debe seleccionar un cliente, ingresar el nombre del artículo, seleccionar un tipo de artículo, seleccionar un rubro y seleccionar un subrubro.` Solo lista lo que falta." },
+    { "situation": "Faltan unidades logísticas", "http": "400", "body": "`En Logística debe asignar la unidad de compra, la unidad de despacho y la unidad de venta.` Solo lista lo que falta." },
+    { "situation": "Presentación incompleta", "http": "400", "body": "`Presentación 1: Falta Factor, Largo, Ancho, Alto, Peso, Código y Nombre.` El número es la posición, empezando en 1." },
+    { "situation": "Código incompleto", "http": "400", "body": "`Presentación 1: Debe seleccionar un tipo e ingresar un código.`" },
+    { "situation": "Ninguna presentación con factor 1", "http": "400", "body": "`Debe cargar al menos una presentación unitaria.`" },
+    { "situation": "`afora` fuera de 0, 1 o 2", "http": "400", "body": "`Afora debe ser 0 (Según Cliente), 1 (Siempre) o 2 (Nunca).`" },
+    { "situation": "Ubicación de picking inválida", "http": "400", "body": "`Debe seleccionar una ubicación de picking de la lista.` También cuando `pickingLocationId` viene en 0 o negativo." },
+    { "situation": "Id de catálogo inexistente o subrubro de otro rubro", "http": "400", "body": "Textos como `El cliente indicado no está disponible.` o `El subrubro indicado no corresponde al rubro seleccionado.` Hay uno por cliente, tipo, rubro, subrubro, rotación, tipo de código y país." },
+    { "situation": "Lote sin nombre, país inválido o fecha inválida", "http": "400", "body": "`Lote 1: Falta Nombre.`, `Lote 1: el país indicado no es válido.` o `Lote 1: la fecha de vencimiento no es válida.`" },
+    { "situation": "El guardado informa un duplicado interno", "http": "409", "body": "`Ya existe un artículo con los datos indicados.`" },
+    { "situation": "El guardado devuelve un texto de negocio que habla de duplicado", "http": "409", "body": "Ese texto, recortado a 500 caracteres. El cuerpo del procedimiento no está en el código de la API, así que esos mensajes no se enumeran acá." },
+    { "situation": "El guardado devuelve un texto de permiso", "http": "403", "body": "Ese texto, recortado a 500 caracteres, cuando contiene `permiso`, `no autorizado`, `sin acceso` o `no tiene acceso`." },
+    { "situation": "El guardado rechaza un dato relacionado y el detalle es interno", "http": "400", "body": "`Hay un dato relacionado que no existe o no está permitido.`" },
+    { "situation": "Otro texto de negocio del procedimiento", "http": "400", "body": "El texto del procedimiento, recortado a 500 caracteres, en `message` y en `errors`." },
+    { "situation": "No se pudo leer la plantilla de alta", "http": "500", "body": "`No se pudo iniciar el alta del artículo.`" },
+    { "situation": "El alta no devolvió un id de artículo", "http": "500", "body": "`No se pudo confirmar la creación del artículo.`" },
+    { "situation": "Error interno al guardar, o una excepción", "http": "500", "body": "`No se pudo crear el artículo.`" }
+  ],
+  "considerations": [
+    "`message` junta los textos de `errors` con un espacio. Leé `errors` si necesitás cada regla por separado.",
+    "La respuesta 201 trae `id`, `name`, `externalCode` y `active`. No devuelve presentaciones, lotes, familia ni el id de una familia o colección recién creada.",
+    "`active` de la respuesta sale del artículo guardado: es true cuando el estado guardado es 4. Si ese objeto no viene, es true solo cuando el request mandó `active` en true.",
+    "`externalCode` de la respuesta es el código guardado. Si el guardado no lo trae, se usa el del request, o null si no lo enviaste.",
+    "Un dato con tipo incorrecto se nombra así: cliente, nombre, código externo, descripción, tipo de artículo, rubro, subrubro, unidad de compra, unidad de despacho, unidad de venta, unidad de stock, estado, afora, usa lote, usa serie, bloquea despacho, categoría de rotación, ubicación de picking, factor, largo, ancho, alto, peso, tipo de identificación, código, país o vencimiento. Familia, colección y el resto figuran como `un campo`.",
+    "Los ids del ejemplo (`customerId`, rubro, tipo y código) son ilustrativos. Pedile a Interbook los de tu cuenta: esta operación no los publica."
+  ]
+}
