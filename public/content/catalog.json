@@ -31,7 +31,8 @@
       "id": "tracking",
       "title": "Tracking",
       "items": [
-        { "type": "endpoint", "id": "track" }
+        { "type": "endpoint", "id": "track" },
+        { "type": "guide", "id": "eventos-pedido" }
       ]
     },
     {

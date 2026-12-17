@@ -1,0 +1,158 @@
+{
+  "id": "eventos-pedido",
+  "title": "Eventos del pedido",
+  "nav": "Eventos del pedido",
+  "summary": "Eventos que el sistema puede registrar en un pedido y que pueden aparecer en el historial de tracking.",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Estos son los eventos de pedido que el sistema marca para informar a terceros. Sirven para interpretar el historial de [Consultar tracking](#/track)."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "A confirmar",
+      "text": "La API no declara qué texto llega en `Evento` ni si `idEvento` es el id de esta tabla: los dos salen del procesamiento. El nombre externo es el que está pensado para terceros. Confirmá con Interbook antes de mapear por texto o por id."
+    },
+    {
+      "type": "callout",
+      "tone": "note",
+      "title": "Cómo leer la tabla",
+      "text": "Los nombres están escritos como en el sistema, con su grafía y sin tildes. Un guion indica que no hay un dato distinto del nombre. Las etapas son orientativas: un pedido no pasa por todos los eventos, puede repetir alguno y hay eventos que revierten uno anterior, como Anulacion de Entrega o Revierte Siniestro."
+    },
+    {
+      "type": "h2",
+      "text": "Alta y recolección"
+    },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Nombre externo"],
+      "rows": [
+        ["1553", "Pedido Creado", "El pedido fue creado.", "Pedido generado"],
+        ["1456", "Pedido Manual Creado", "El pedido manual fue creado.", "—"],
+        ["1450", "Pedido Modificado", "Pedido modificado en Infobook.", "—"],
+        ["2367", "Bolsin creado", "La sucursal solicita la recolección del bolsín.", "—"],
+        ["2368", "Bolsin recolectado", "Se retira el bolsín de la sucursal o del cliente que lo solicitó.", "—"],
+        ["2369", "Bolsin recibido en deposito", "El bolsín llegó al depósito de Interbook.", "—"],
+        ["1385", "Pedido aprobado", "Pedido aprobado por una interfaz de integración.", "—"],
+        ["1420", "Pedido Generado", "—", "Pedido generado"],
+        ["2351", "Recolectado manual", "El pedido se marca manualmente como recolectado.", "—"]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Preparación"
+    },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Nombre externo"],
+      "rows": [
+        ["1380", "Pendiente Recibir Proveedores", "—", "—"],
+        ["1375", "Pedido en Armado", "—", "—"],
+        ["1397", "Pendiente de consolidar", "—", "—"],
+        ["1381", "Pedido consolidado x grupo", "—", "—"],
+        ["1581", "Pedido Empaquetado.", "Pedido empaquetado por WMS.", "—"],
+        ["1417", "Empaquetado en origen", "Pedido de crossdocking empaquetado en origen.", "—"],
+        ["225", "Pedido Empaquetado.", "Pedido empaquetado en Infobook.", "Fin de empaque"],
+        ["1374", "Pedido Empaquetado.", "—", "—"],
+        ["1428", "Pedido reservado", "—", "—"],
+        ["1401", "Pedido recuperado", "El pedido fue solicitado para edición y reprocesamiento.", "Pedido generado"]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Despacho"
+    },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Nombre externo"],
+      "rows": [
+        ["1533", "Pendiente de retiro en deposito", "—", "—"],
+        ["224", "Pedido Despachado.", "—", "Despachado"],
+        ["1466", "Pedido Procesado.", "—", "—"],
+        ["1534", "Retenido en Jaula", "—", "—"]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Distribución"
+    },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Nombre externo"],
+      "rows": [
+        ["226", "Pedido en recorrido a Suc.Interior", "—", "Pedido en recorrido a Suc.Interior"],
+        ["1376", "Pedido en recorrido a Suc.Interior", "Mismo nombre y nombre externo que 226. Está marcado como evento repetido.", "Pedido en recorrido a Suc.Interior"],
+        ["1377", "Pedido en Suc. Interior", "—", "—"],
+        ["1463", "Observacion carga", "—", "—"],
+        ["1365", "En reparto a destino final", "—", "—"],
+        ["1574", "No entregado INTERIOR x Transportista", "El pedido no pudo ser entregado al destinatario final.", "—"],
+        ["1464", "Problema en la entrega", "—", "—"],
+        ["1532", "Intento de entrega fallido", "—", "Primera visita no entregado"],
+        ["1462", "Problema direccion destino", "—", "—"],
+        ["1378", "Reprograma visita", "—", "—"],
+        ["2415", "Imagen Confirmacion Entrega", "Imagen de confirmación de entrega.", "—"],
+        ["1573", "Entrega provisoria INTERIOR x Transportista", "El pedido fue entregado al destinatario final.", "—"]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Entrega"
+    },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Nombre externo"],
+      "rows": [
+        ["1458", "Cobrado interior", "—", "—"],
+        ["1907", "Revierte Siniestro", "Se revierte el siniestro.", "Despachado"],
+        ["1459", "No Cobrado interior", "—", "—"],
+        ["1509", "Anulacion de Entrega", "El pedido fue marcado como entregado por error.", "Despachado"],
+        ["1383", "Pedido Siniestrado", "—", "Siniestrado"],
+        ["1442", "Retiro en planta por Cliente", "Pedido retirado en planta por el cliente.", "Entregado"],
+        ["1446", "Retirado Interior", "Pedido que se retira y entrega en clientes sin pasar por Interbook.", "Entregado"],
+        ["1366", "Entrega interior rechazada", "—", "—"],
+        ["1369", "Espera retiro x sucursal interior", "—", "—"],
+        ["4", "Conforme Entrega de Pedido", "—", "—"],
+        ["1363", "Destinatario no responde", "—", "—"],
+        ["227", "Pedido Entregado al Cliente Interior", "—", "Entregado"],
+        ["228", "Pedido Entregado al Cliente.", "—", "Entregado"],
+        ["231", "Pedido no entregado", "—", "—"],
+        ["1583", "Anulación de despacho", "El pedido vuelve a pendiente de despacho.", "—"]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Cierre, anulación y devolución"
+    },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Nombre externo"],
+      "rows": [
+        ["1384", "Ingreso de cobranzas", "—", "—"],
+        ["1382", "Anulacion de Pedido", "—", "Anulado"],
+        ["1447", "Pedido pasado a Devolucion", "Genera una devolución a partir del pedido.", "—"],
+        ["232", "Pedido pasado a Devolucion por Infobook", "—", "—"],
+        ["1833", "Pedido devuelvo a Deposito del cliente", "El pedido vuelve al depósito del cliente sin generar una devolución.", "—"],
+        ["1559", "Anulacion Pasaje a Devolucion", "Se revierte un pasaje a devolución erróneo.", "—"],
+        ["1461", "Pedido Ent.Provisoria al Cliente", "—", "—"],
+        ["1460", "Siniestrado interior", "—", "Siniestrado"]
+      ]
+    },
+    {
+      "type": "h2",
+      "text": "Otros eventos"
+    },
+    {
+      "type": "p",
+      "text": "Eventos que el sistema no ubica en una etapa del recorrido."
+    },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Nombre externo"],
+      "rows": [
+        ["1468", "Generacion de Orden de Servicio", "—", "—"],
+        ["2225", "Pedido Controlado", "El pedido fue controlado para salida.", "—"]
+      ]
+    }
+  ]
+}

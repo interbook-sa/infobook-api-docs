@@ -37,10 +37,10 @@
       "parameters": [
         { "name": "Orden", "in": "response", "type": "number", "required": "no", "description": "Orden del evento." },
         { "name": "ClaveBuscada", "in": "response", "type": "string", "required": "no", "description": "Clave consultada. Coincide con `codigoTracking`." },
-        { "name": "idEvento", "in": "response", "type": "number", "required": "no", "description": "Identificador del evento." },
+        { "name": "idEvento", "in": "response", "type": "number", "required": "no", "description": "Identificador del evento. No está confirmado que coincida con el id de [Eventos del pedido](#/eventos-pedido)." },
         { "name": "Comprobante", "in": "response", "type": "string", "required": "no", "description": "Comprobante." },
         { "name": "PedidoInterbook", "in": "response", "type": "number", "required": "no", "description": "Pedido Interbook." },
-        { "name": "Evento", "in": "response", "type": "string", "required": "no", "description": "Texto del evento. No hay un catálogo fijo en la API." },
+        { "name": "Evento", "in": "response", "type": "string", "required": "no", "description": "Texto del evento. Los eventos posibles están en [Eventos del pedido](#/eventos-pedido). La API no fija si acá llega el nombre del evento o su nombre externo." },
         { "name": "Fecha", "in": "response", "type": "string", "required": "no", "description": "Fecha del evento. El formato lo define el procesamiento." },
         { "name": "Observaciones", "in": "response", "type": "string", "required": "no", "description": "Observaciones. Puede venir vacía." },
         { "name": "Destino", "in": "response", "type": "number", "required": "no", "description": "Destino." },
@@ -129,7 +129,7 @@
   ],
   "considerations": [
     "No hay un endpoint de estado actual separado del historial.",
-    "No hay hitos obligatorios (retiro, planta, calle, entregado) definidos en la API.",
+    "No hay hitos obligatorios definidos en la API. Los eventos que el sistema puede registrar están en [Eventos del pedido](#/eventos-pedido), y un pedido no pasa por todos.",
     "La URL de seguimiento del transportista no la arma esta operación. `linkTracking` aparece en [etiquetas](#/get-label)."
   ]
 }
