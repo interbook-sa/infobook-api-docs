@@ -14,7 +14,7 @@
     {
       "tone": "warning",
       "title": "Forma del éxito",
-      "text": "Cuando la validación pasa y el procesamiento no informa error, el cuerpo HTTP es el escalar devuelto por ese procesamiento. Su forma no está definida en la API, así que esta página no inventa un ejemplo de fecha exitosa."
+      "text": "Cuando la validación pasa y el procesamiento no informa error, el cuerpo HTTP es el escalar de ese procesamiento, serializado como string. En una consulta correcta se observó `2026-12-22T00:00:00`. No es un objeto `{ response, messages }`."
     }
   ],
   "headers": [
@@ -30,6 +30,7 @@
   ],
   "request": { "cp4": "1414", "grams": 800, "cm3": 6000, "quantity": 1, "hours": 0 },
   "responses": [
+    { "title": "HTTP 200 — fecha devuelta", "body": "2026-12-22T00:00:00" },
     { "title": "HTTP 200 — falta un parámetro", "body": "Parametros obligatorios (cp4,grams,cm3,quanity)" },
     { "title": "HTTP 200 — código postal inválido", "body": "cp4 invalido" },
     { "title": "HTTP 200 — gramos inválidos", "body": "gramos invalido" }
