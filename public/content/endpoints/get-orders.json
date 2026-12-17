@@ -14,8 +14,8 @@
   "notes": [
     {
       "tone": "warning",
-      "title": "Esquema no definido en la API",
-      "text": "Si no hay filas, `response` queda `[]`. Si hay una fila, `response` es el JSON de esa columna. Un comentario del código describía `deliveryNumber`, `creationDate`, `observations`, `destinationCompanyName` y un detalle, pero está comentado y no se ejecuta. No lo uses como contrato."
+      "title": "La API no mapea el pedido",
+      "text": "Si no hay filas, `response` queda `[]`. Si hay una fila, `response` es el JSON de esa columna, sin renombrar campos. El ejemplo con datos es un pedido observado: los nombres salen del procedimiento, no de un modelo C#. El armado comentado en el código (`observations`, `destinationCompanyName` y un detalle aparte) no se ejecuta."
     }
   ],
   "headers": [
@@ -35,6 +35,147 @@
     "page": 1
   },
   "responses": [
+    {
+      "title": "HTTP 200 — pedido encontrado",
+      "body": {
+        "response": [
+          {
+            "InterBook_uid": 1000001,
+            "deliveryNumber": "PED-DEMO-0001",
+            "urgent": 0,
+            "payment": 0,
+            "blockDelivery": 1,
+            "export": 0,
+            "pickup": 0,
+            "creationDate": "2026-12-14T11:15:47.017",
+            "legalValue": 45990.5,
+            "status": "PENDIENTE_REMITO",
+            "destinationAddress": {
+              "name": "Cliente Demo",
+              "taxIdType": "CUIT",
+              "taxId": "30123456789",
+              "street": "Calle Ejemplo",
+              "number": "1234",
+              "floor": "",
+              "appartment": "",
+              "zip4": "1414",
+              "lat": -34.6037,
+              "lng": -58.3816,
+              "city": "Ciudad Ejemplo",
+              "state": "Provincia Ejemplo",
+              "info": "",
+              "contacts": [
+                {
+                  "name": "Cliente Demo",
+                  "range1From": 0,
+                  "range1To": 0,
+                  "range2From": 0,
+                  "range2To": 0,
+                  "info": [
+                    { "type": "EMAIL", "value": "contacto@ejemplo.com" },
+                    { "type": "TELEFONO", "value": "1100000000" }
+                  ]
+                }
+              ]
+            },
+            "transport": {
+              "paymentType": 0,
+              "pickup": 0,
+              "address": {
+                "name": "Transporte Demo",
+                "taxIdType": "CUIT",
+                "taxId": "30987654321",
+                "street": "Avenida Ejemplo",
+                "number": "100",
+                "floor": "0",
+                "zip4": "1282",
+                "lat": -34.6396,
+                "lng": -58.3892,
+                "city": "Ciudad Ejemplo",
+                "state": "Provincia Ejemplo"
+              }
+            },
+            "details": [
+              { "code": "ART-DEMO-01", "description": "Artículo de ejemplo", "qty": 2, "pricePerUnit": 15000.25 },
+              { "code": "ART-DEMO-02", "description": "Segundo artículo de ejemplo", "qty": 10, "pricePerUnit": 1599 }
+            ],
+            "boxes": [
+              {
+                "boxNumber": 1,
+                "scanCodes": [
+                  { "code": "PED-DEMO-0001" },
+                  { "code": "100000100001" }
+                ]
+              },
+              {
+                "boxNumber": 2,
+                "scanCodes": [
+                  { "code": "PED-DEMO-0001" },
+                  { "code": "100000100002" }
+                ]
+              }
+            ],
+            "documents": [
+              { "type": "OTRO", "document": "PED-DEMO-0001" },
+              { "type": "PEDIDO_CLIENTE", "document": "PED-DEMO-0001" }
+            ],
+            "stock_movements": [
+              {
+                "code": "ART-DEMO-01",
+                "description": "Artículo de ejemplo",
+                "quality": "BUENOS",
+                "lotName": "LOTE-DEMO",
+                "qty": 2
+              },
+              {
+                "code": "ART-DEMO-02",
+                "description": "Segundo artículo de ejemplo",
+                "quality": "BUENOS",
+                "lotName": "LOTE-DEMO",
+                "qty": 10
+              }
+            ],
+            "events": [
+              {
+                "code": "PED_EMPAQUETADO",
+                "eventName": "Pedido Empaquetado.",
+                "eventDescription": "Pedido Empaquetado Infobook",
+                "eventDate": "2026-12-14T14:14:00",
+                "notes": ""
+              },
+              {
+                "code": "PED_COMIENZO_ARMADO",
+                "eventName": "Pedido en Armado",
+                "eventDescription": "Pedido en Armado",
+                "eventDate": "2026-12-14T12:36:00",
+                "notes": ""
+              },
+              {
+                "code": "PED_BLOQUEADO_COT",
+                "eventName": "Bloqueo por COT",
+                "eventDescription": "El pedido quedara bloqueado luego del empaquetado hasta la generación del COT",
+                "eventDate": "2026-12-14T08:15:00",
+                "notes": ""
+              },
+              {
+                "code": "PEDIDO_PROCESADO",
+                "eventName": "Pedido Generado",
+                "eventDescription": "Pedido Generado",
+                "eventDate": "2026-12-14T08:15:00",
+                "notes": ""
+              }
+            ]
+          }
+        ],
+        "messages": null,
+        "filters": {
+          "page": 1,
+          "deliveryNumber": "PED-DEMO-0001",
+          "dateFrom": null,
+          "dateTo": null
+        }
+      }
+    },
     {
       "title": "HTTP 200 — sin filas o response vacío",
       "body": {
@@ -69,6 +210,7 @@
   ],
   "considerations": [
     "`filters` repite el body ya ligado, incluidos los null.",
-    "No se puede afirmar desde la API que `response` traiga el estado logístico. Para eventos usá [track_orders](#/track-orders)."
+    "En un pedido encontrado, el procedimiento puede incluir `status`, domicilio, transporte, `details`, `boxes`, `documents`, `stock_movements` y `events`. Esos nombres no están declarados en C#.",
+    "El historial por código de seguimiento sigue siendo [track_orders](#/track-orders). Esta consulta filtra por `deliveryNumber`, no por `trackingCode`."
   ]
 }
