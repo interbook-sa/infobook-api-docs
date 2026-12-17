@@ -142,14 +142,14 @@ function icon(path, className = '') {
 }
 
 function previewBanner() {
-  return `<div class="preview-banner" role="status">Vista previa del borrador de este navegador. Quien entra al sitio sigue viendo la documentación publicada. <a href="./admin.html">Volver al panel</a></div>`;
+  const back = import.meta.env.DEV ? ' <a href="./admin.html">Volver al panel</a>' : '';
+  return `<div class="preview-banner" role="status">Vista previa del borrador de este navegador. Quien entra al sitio sigue viendo la documentación publicada.${back}</div>`;
 }
 
 function footer() {
   return `
     <footer class="footer">
       <p>Interbook · Logística para e&#8209;commerce</p>
-      <p><a href="./admin.html">Administrar documentación</a></p>
       <p>© ${new Date().getFullYear()} Interbook</p>
     </footer>`;
 }

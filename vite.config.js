@@ -10,8 +10,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: path.resolve(root, 'index.html'),
-        admin: path.resolve(root, 'admin.html')
+        // El panel no entra en el sitio de GitHub Pages. `npm run dev` sigue sirviendo admin.html.
+        main: path.resolve(root, 'index.html')
       }
     }
   },
