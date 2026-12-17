@@ -427,6 +427,44 @@ code {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.copy-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  color: var(--fg-muted);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.copy-icon:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+.copy-icon:active { background: var(--accent-muted); }
+.copy-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.copy-icon .icon-check { display: none; }
+.copy-icon.copied,
+.copy-icon.copied:hover {
+  background: var(--success-100);
+  border-color: var(--success-300);
+  color: var(--success-700);
+}
+.copy-icon.copied .icon-copy { display: none; }
+.copy-icon.copied .icon-check { display: block; }
 .badge {
   display: inline-flex;
   align-items: center;

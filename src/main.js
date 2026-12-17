@@ -236,6 +236,7 @@ function endpoint(page) {
     ...sample,
     body: applyPlaceholders(sample.body, state.env)
   }));
+  const endpointUrl = `${state.env.values.baseUrl.replace(/\/$/, '')}${fill(page.path)}`;
   const curl = buildCurl({
     method: page.method,
     path: fill(page.path),
@@ -252,7 +253,8 @@ function endpoint(page) {
         <p class="summary">${rich(page.summary)}</p>
         <div class="route">
           <span class="method ${esc(page.method.toLowerCase())}">${esc(page.method)}</span>
-          <code>${esc(state.env.values.baseUrl.replace(/\/$/, ''))}${esc(fill(page.path))}</code>
+          <code>${esc(endpointUrl)}</code>
+          ${copyIcon(endpointUrl, 'Copiar URL del endpoint')}
           <span class="badge ${page.auth === 'optional' ? 'warn' : ''}">${esc(authLabel(page.auth))}</span>
         </div>
       </header>
@@ -321,6 +323,13 @@ function codeBlock(title, code, lang) {
 
 function sample(title, code, lang) {
   return `<section class="sample"><div class="sample-head"><span>${esc(title)}</span><button class="copy-btn" data-copy="${encodeURIComponent(code)}">Copiar</button></div><pre>${highlight(code, lang)}</pre></section>`;
+}
+
+function copyIcon(text, label) {
+  return `<button type="button" class="copy-icon" data-copy="${encodeURIComponent(text)}" aria-label="${esc(label)}" title="${esc(label)}">
+    <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+    <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+  </button>`;
 }
 
 function errorTable(groupId) {
@@ -456,6 +465,17 @@ async function copy(button) {
     area.select();
     document.execCommand('copy');
     area.remove();
+  }
+  if (button.classList.contains('copy-icon')) {
+    const label = button.dataset.label || button.getAttribute('aria-label') || 'Copiar';
+    button.dataset.label = label;
+    button.classList.add('copied');
+    button.setAttribute('aria-label', 'Copiado');
+    setTimeout(() => {
+      button.classList.remove('copied');
+      button.setAttribute('aria-label', label);
+    }, 1400);
+    return;
   }
   button.textContent = 'Copiado';
   button.classList.add('copied');
