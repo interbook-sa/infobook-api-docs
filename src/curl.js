@@ -27,7 +27,13 @@ function jsonArg(body, shell) {
   return `'${json.replace(/'/g, `'\\''`)}'`;
 }
 
-export function buildCurl({ method, path, auth, body, env, shell }) {
+function headerArg(name, value) {
+  return `-H "${`${name}: ${value}`.replace(/"/g, '\\"')}"`;
+}
+
+// `headers` es opcional: la consola "Probar" lo usa para copiar los headers
+// extra que la persona agregó. Los ejemplos publicados no lo pasan.
+export function buildCurl({ method, path, auth, body, env, shell, headers = [] }) {
   const base = String(env.values.baseUrl || '').replace(/\/$/, '');
   const url = `${base}${path}`;
   const bin = shell === 'powershell' ? 'curl.exe' : 'curl';
@@ -35,6 +41,7 @@ export function buildCurl({ method, path, auth, body, env, shell }) {
   if (auth === 'required' || auth === 'optional') {
     parts.push(`-H "Authorization: Bearer ${env.values.token}"`);
   }
+  for (const [name, value] of headers) parts.push(headerArg(name, value));
   if (body !== undefined) {
     parts.push(`-H "Content-Type: application/json"`);
     parts.push(`-d ${jsonArg(body, shell)}`);

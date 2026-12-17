@@ -2,7 +2,9 @@ import './styles.css';
 import { loadPublished } from './content/bundle.js';
 import { readDraft } from './content/draft.js';
 import { applyPlaceholders, buildCurl } from './curl.js';
+import { bindConsole, consoleView, relative } from './console.js';
 import { esc, highlight, pretty, requiredLabel, rich } from './format.js';
+import { clearSession, getSession, onSessionChange, setToken } from './session.js';
 
 const STORAGE = 'interbook-api-docs-env';
 const state = {
@@ -17,7 +19,23 @@ const state = {
   activeSearch: 0,
   navOpen: false,
   envOpen: false,
+  authOpen: false,
+  revealToken: false,
+  panel: 'examples',
   tab: 'curl'
+};
+
+// Lo que la consola "Probar" necesita de la página, sin conocer su estado.
+const consoleCtx = {
+  get env() { return state.env; },
+  get shell() { return state.shell; },
+  openAuth() {
+    state.authOpen = true;
+    render();
+  },
+  bindCopy(root) {
+    root.querySelectorAll('[data-copy]').forEach((node) => node.addEventListener('click', () => copy(node)));
+  }
 };
 
 const app = document.querySelector('#app');
@@ -42,6 +60,7 @@ async function boot() {
   state.catalog = bundle.catalog;
   state.errorCodes = bundle.errorCodes;
   state.env = loadEnv(bundle.site);
+  state.panel = state.env.panel;
   for (const category of bundle.catalog.categories || []) {
     for (const item of category.items || []) {
       const page = bundle.pages[item.id];
@@ -57,6 +76,8 @@ async function boot() {
     render();
   });
   document.addEventListener('keydown', onKey);
+  // Login guarda el token, o alguien lo borra: cambian el encabezado y las consolas.
+  onSessionChange(() => render());
   if (!location.hash) location.replace('#/empezar');
   render();
 }
@@ -65,11 +86,17 @@ function loadEnv(site) {
   const defaults = { baseUrl: site.baseUrl, ...site.placeholders };
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE) || '{}'); } catch { saved = {}; }
-  return { defaults, values: { ...defaults, ...saved.values }, shell: saved.shell || 'bash' };
+  return {
+    defaults,
+    values: { ...defaults, ...saved.values },
+    shell: saved.shell || 'bash',
+    panel: saved.panel === 'console' ? 'console' : 'examples'
+  };
 }
 
+// Solo preferencias y datos ilustrativos. El token de la consola no pasa por acá.
 function saveEnv() {
-  localStorage.setItem(STORAGE, JSON.stringify({ values: state.env.values, shell: state.shell }));
+  localStorage.setItem(STORAGE, JSON.stringify({ values: state.env.values, shell: state.shell, panel: state.panel }));
 }
 
 function currentId() {
@@ -78,7 +105,8 @@ function currentId() {
 }
 
 function onKey(event) {
-  if (event.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+  if (event.key === '/' && !typing) {
     event.preventDefault();
     document.querySelector('.search input')?.focus();
   }
@@ -86,6 +114,7 @@ function onKey(event) {
     state.searchOpen = false;
     state.navOpen = false;
     state.envOpen = false;
+    state.authOpen = false;
     render();
   }
 }
@@ -99,6 +128,8 @@ function render() {
   }
   state.shell = state.env.shell || state.shell;
   const sidebarScroll = document.querySelector('.sidebar')?.scrollTop || 0;
+  // El panel de ejemplos también scrollea solo: se conserva si se vuelve a pintar la misma página.
+  const examplesScroll = state.rendered === id ? document.querySelector('.examples')?.scrollTop || 0 : 0;
   app.innerHTML = `
     <div class="shell">
       ${header()}
@@ -112,10 +143,16 @@ function render() {
       </div>
       ${state.navOpen ? '<div class="backdrop nav-backdrop" data-action="close-nav"></div>' : ''}
       ${state.envOpen ? envDrawer() : ''}
+      ${state.authOpen ? authDrawer() : ''}
     </div>`;
   // El menú tiene scroll propio: se conserva su posición al volver a pintar.
   document.querySelector('.sidebar').scrollTop = sidebarScroll;
+  const examples = document.querySelector('.examples');
+  if (examples) examples.scrollTop = examplesScroll;
+  state.rendered = id;
   bind();
+  if (page.type !== 'guide' && state.panel === 'console') bindConsole(page, consoleCtx);
+  if (state.authOpen) document.querySelector('[data-token]')?.focus();
 }
 
 function header() {
@@ -132,11 +169,25 @@ function header() {
         <input type="search" placeholder="Buscar endpoints, campos o rutas" value="${esc(state.query)}" aria-label="Buscar en la documentación" />
         ${state.searchOpen ? searchResults() : ''}
       </div>
+      ${authButton()}
       <button class="env-btn" data-action="env" aria-label="Datos de ejemplo">
         <span class="env-text"><span>Datos de ejemplo</span> · ${esc(shortHost())}</span>
         ${icon('M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4', 'env-icon')}
       </button>
     </header>`;
+}
+
+function authButton() {
+  const session = getSession();
+  const status = !session ? '' : session.expired ? 'expired' : 'active';
+  const label = !session ? 'Autorizar' : session.expired ? 'Token vencido' : 'Autorizado';
+  const lock = session
+    ? 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'
+    : 'M7 11V8a5 5 0 0 1 9.9-1M5 11h14v10H5z';
+  return `<button class="env-btn auth-btn ${status}" data-action="auth" aria-label="${esc(label)}. Token para probar la API" title="Token para probar la API">
+    ${icon(lock, 'auth-icon')}
+    <span class="env-text"><span>${esc(label)}</span></span>
+  </button>`;
 }
 
 function icon(path, className = '') {
@@ -258,6 +309,9 @@ function endpoint(page) {
           <code>${esc(endpointUrl)}</code>
           ${copyIcon(endpointUrl, 'Copiar URL del endpoint')}
           <span class="badge ${page.auth === 'optional' ? 'warn' : ''}">${esc(authLabel(page.auth))}</span>
+          <button type="button" class="try-btn ${state.panel === 'console' ? 'active' : ''}" data-panel="console" data-focus="console">
+            ${icon('M8 5v14l11-7z')}Probar
+          </button>
         </div>
       </header>
       <div class="doc">
@@ -272,14 +326,19 @@ function endpoint(page) {
           ${page.considerations?.length ? `<h2>Consideraciones</h2><ul>${page.considerations.map((item) => `<li>${rich(item)}</li>`).join('')}</ul>` : ''}
           ${blocks(page.extraBlocks)}
         </div>
-        <aside class="examples">
+        <aside class="examples" aria-label="Ejemplos y consola">
+          <div class="panel-switch" role="group" aria-label="Contenido del panel">
+            <button type="button" class="tab ${state.panel === 'examples' ? 'active' : ''}" data-panel="examples" aria-pressed="${state.panel === 'examples'}">Ejemplos de código</button>
+            <button type="button" class="tab ${state.panel === 'console' ? 'active' : ''}" data-panel="console" aria-pressed="${state.panel === 'console'}">Probar</button>
+          </div>
+          ${state.panel === 'console' ? consoleView(page, consoleCtx) : `
           <div class="shell-switch">
             <button class="tab ${state.shell === 'bash' ? 'active' : ''}" data-shell="bash">Bash</button>
             <button class="tab ${state.shell === 'powershell' ? 'active' : ''}" data-shell="powershell">PowerShell</button>
           </div>
           ${sample('cURL', curl, state.shell === 'powershell' ? 'powershell' : 'bash')}
           ${request !== undefined ? sample('Request', pretty(request), 'json') : ''}
-          ${samples.map((sampleItem) => sample(sampleItem.title, pretty(sampleItem.body), 'json')).join('')}
+          ${samples.map((sampleItem) => sample(sampleItem.title, pretty(sampleItem.body), 'json')).join('')}`}
         </aside>
       </div>
     </article>`;
@@ -369,12 +428,56 @@ function envDrawer() {
     <div class="backdrop" data-action="close-env"></div>
     <aside class="drawer" role="dialog" aria-label="Datos de ejemplo">
       <h2>Datos de ejemplo</h2>
-      <p>Estos valores solo arman los ejemplos y los comandos cURL de esta página. No se envían a Interbook.</p>
+      <p>Estos valores arman los ejemplos y los comandos cURL. La consola <strong>Probar</strong> envía las solicitudes a la URL base. El token real para probar se carga en <strong>Autorizar</strong>, no acá.</p>
       ${fields.map(([key, label]) => `<label class="field">${esc(label)}<input data-env="${esc(key)}" value="${esc(state.env.values[key] || '')}" /></label>`).join('')}
       <div class="drawer-actions">
         <button class="primary" data-action="save-env">Guardar</button>
         <button class="ghost" data-action="reset-env">Restablecer</button>
       </div>
+    </aside>`;
+}
+
+function loginPageId() {
+  for (const [id, page] of state.pages) {
+    const sample = page.request;
+    if (page.auth === 'none' && sample && typeof sample === 'object' && 'username' in sample && 'password' in sample) return id;
+  }
+  return null;
+}
+
+function authDrawer() {
+  const session = getSession();
+  const loginId = loginPageId();
+  const rows = [];
+  if (session) {
+    rows.push(['Estado', session.expired ? 'Vencido' : 'Activo']);
+    if (session.subject) rows.push(['Usuario (id)', String(session.subject)]);
+    if (session.expiresAt) rows.push(['Vence', `${new Date(session.expiresAt).toLocaleString()} · ${relative(session.expiresAt)}`]);
+    rows.push(['Origen', session.source === 'login' ? 'Respuesta de Login' : 'Cargado a mano']);
+  }
+  return `
+    <div class="backdrop" data-action="close-auth"></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Autorización">
+      <h2>Autorización</h2>
+      <p>El token se usa solo en la consola <strong>Probar</strong>. Queda en esta pestaña del navegador y se borra al cerrarla. La contraseña no se guarda.</p>
+      <div class="auth-status ${!session ? 'none' : session.expired ? 'expired' : 'active'}">
+        ${session ? `<dl>${rows.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join('')}</dl>
+          ${session.isJwt ? '' : '<p>El valor no parece un JWT. Se va a enviar igual.</p>'}`
+          : `<p><strong>Sin token.</strong> Las operaciones con Bearer obligatorio van a responder HTTP 401.</p>`}
+      </div>
+      <label class="field">Token (Bearer)
+        <span class="token-input">
+          <input data-token type="${state.revealToken ? 'text' : 'password'}" value="${esc(session?.token || '')}" placeholder="eyJhbGciOi…" autocomplete="off" spellcheck="false" />
+          <button type="button" class="ghost small" data-action="reveal-token">${state.revealToken ? 'Ocultar' : 'Mostrar'}</button>
+        </span>
+      </label>
+      <p class="field-help">Podés pegarlo con o sin el prefijo <code>Bearer</code>.</p>
+      ${loginId ? `<p class="field-help">¿No tenés uno? <a href="#/${esc(loginId)}" data-action="go-login">Pedilo con Login</a> desde la consola.</p>` : ''}
+      <div class="drawer-actions">
+        <button class="primary" data-action="save-token">Guardar token</button>
+        <button class="ghost danger" data-action="clear-token" ${session ? '' : 'disabled'}>Cerrar sesión</button>
+      </div>
+      <p class="field-help">Cerrar sesión borra el token de esta documentación. No lo revoca en la API: un JWT sigue siendo válido hasta su vencimiento.</p>
     </aside>`;
 }
 
@@ -414,7 +517,24 @@ function bind() {
     saveEnv();
     render();
   }));
-  document.querySelectorAll('[data-copy]').forEach((node) => node.addEventListener('click', () => copy(node)));
+  document.querySelectorAll('[data-panel]').forEach((node) => node.addEventListener('click', () => {
+    state.panel = node.dataset.panel;
+    saveEnv();
+    render();
+    if (node.dataset.focus) {
+      const target = document.querySelector('.examples');
+      // En pantallas angostas el panel queda arriba del contenido: se lleva a la vista.
+      if (target && target.getBoundingClientRect().top < 0) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      document.querySelector('.cx-send')?.focus({ preventScroll: true });
+    }
+  }));
+  document.querySelector('[data-token]')?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') document.querySelector('[data-action="save-token"]')?.click();
+  });
+  // Los botones de copiar de la consola los conecta la consola misma.
+  document.querySelectorAll('[data-copy]').forEach((node) => {
+    if (!node.closest('.console')) node.addEventListener('click', () => copy(node));
+  });
   bindSearchClicks();
 }
 
@@ -442,6 +562,46 @@ function onAction(event) {
   if (action === 'close-nav') state.navOpen = false;
   if (action === 'env') state.envOpen = true;
   if (action === 'close-env') state.envOpen = false;
+  if (action === 'auth') {
+    state.authOpen = true;
+    state.envOpen = false;
+  }
+  if (action === 'close-auth') {
+    state.authOpen = false;
+    state.revealToken = false;
+  }
+  if (action === 'reveal-token') {
+    // Conserva lo que se tipeó y todavía no se guardó.
+    state.revealToken = !state.revealToken;
+    const input = document.querySelector('[data-token]');
+    if (input) {
+      input.type = state.revealToken ? 'text' : 'password';
+      event.currentTarget.textContent = state.revealToken ? 'Ocultar' : 'Mostrar';
+    }
+    return;
+  }
+  if (action === 'save-token') {
+    const value = document.querySelector('[data-token]')?.value || '';
+    state.authOpen = false;
+    state.revealToken = false;
+    if (value.trim()) setToken(value, 'manual');
+    else clearSession();
+    return;
+  }
+  if (action === 'clear-token') {
+    state.authOpen = false;
+    state.revealToken = false;
+    clearSession();
+    return;
+  }
+  if (action === 'go-login') {
+    state.authOpen = false;
+    state.panel = 'console';
+    saveEnv();
+    // El hashchange vuelve a pintar. Si ya estaba en Login, se pinta acá.
+    if (location.hash === event.currentTarget.getAttribute('href')) render();
+    return;
+  }
   if (action === 'save-env') {
     document.querySelectorAll('[data-env]').forEach((input) => { state.env.values[input.dataset.env] = input.value.trim(); });
     saveEnv();

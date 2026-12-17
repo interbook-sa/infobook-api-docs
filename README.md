@@ -40,6 +40,20 @@ El botón **Datos de ejemplo** cambia la URL base, el usuario, la contraseña il
 
 En PowerShell usá la pestaña **PowerShell**: el comando llama a `curl.exe`, porque `curl` en Windows es un alias de `Invoke-WebRequest`.
 
+## Probar la API desde el navegador
+
+Cada endpoint tiene, en el panel de la derecha, dos vistas: **Ejemplos de código** (los cURL de Bash y PowerShell de siempre) y **Probar**. El botón **Probar** junto a la ruta abre la segunda.
+
+- **Probar** arma la solicitud con el mismo JSON del endpoint: método, ruta, parámetros `path` y `query`, y el `request` como body. Se puede editar como JSON o, si el body es un objeto plano, campo por campo. Muestra el HTTP, el tiempo, el tamaño, el cuerpo formateado y los headers que el navegador deja leer. También copia la solicitud enviada como cURL.
+- **Login** desde la consola guarda el JWT devuelto y lo manda como `Authorization: Bearer` en las demás operaciones. Con credenciales incorrectas la API responde HTTP 200 con un texto: la consola lo avisa y no cambia el token.
+- **Autorizar**, en el encabezado, muestra el token activo y su vencimiento, y permite pegar otro o cerrar sesión. Cerrar sesión borra el token de la página; no lo revoca en la API.
+
+El token queda en `sessionStorage` de esa pestaña y se borra al cerrarla. La contraseña y los bodies editados quedan solo en memoria. Los ejemplos publicados siguen usando `TU_TOKEN`.
+
+Las solicitudes salen del navegador hacia la URL base de **Datos de ejemplo**. Funciona porque `AuthController` y `wmsController` tienen `EnableCors(origins: "*")` en la API. Si una operación nueva vive en un controlador sin CORS, la consola muestra "Sin respuesta legible" y el cURL sigue sirviendo.
+
+La consola ejecuta operaciones reales: un alta o una anulación desde **Probar** impacta en la cuenta del token.
+
 ## Administrar el contenido
 
 Abrí `http://localhost:4173/admin.html`. El panel edita el mismo JSON que lee la documentación, pero **no escribe los archivos del sitio**.
@@ -64,6 +78,7 @@ Antes de importar, el panel valida el JSON y guarda una copia del borrador actua
 | `public/content/guides/*.json` | Guías |
 | `public/content/shared/error-codes.json` | Códigos `messages.code` |
 | `src/` | Documentación pública. No lleva el texto de los endpoints |
+| `src/console.js` y `src/session.js` | Consola **Probar** y token de la pestaña |
 | `admin.html` y `src/admin/` | Panel. No lo mezcla con la vista pública |
 | `src/content/contracts.js` | Método y ruta verificados contra la API |
 
