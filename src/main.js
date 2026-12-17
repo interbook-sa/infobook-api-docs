@@ -46,7 +46,9 @@ async function boot() {
     for (const item of category.items || []) {
       const page = bundle.pages[item.id];
       if (!page) throw new Error(`Falta la página ${item.id}`);
-      state.pages.set(item.id, { ...page, type: item.type, category: category.title });
+      const publicPage = { ...page };
+      delete publicPage.source;
+      state.pages.set(item.id, { ...publicPage, type: item.type, category: category.title });
     }
   }
   window.addEventListener('hashchange', () => {
@@ -269,7 +271,6 @@ function endpoint(page) {
           ${page.errors?.length ? `<h2>Respuestas y errores</h2>${table(['Situación', 'HTTP', 'Cuerpo'], page.errors.map((error) => [error.situation, String(error.http), error.body]))}` : ''}
           ${page.considerations?.length ? `<h2>Consideraciones</h2><ul>${page.considerations.map((item) => `<li>${rich(item)}</li>`).join('')}</ul>` : ''}
           ${blocks(page.extraBlocks)}
-          <p class="source">Contrato leído de <code>${esc(page.source)}</code>. Los valores de los ejemplos son ilustrativos.</p>
         </div>
         <aside class="examples">
           <div class="shell-switch">

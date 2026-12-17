@@ -688,15 +688,6 @@ pre {
 .tok-kw { color: #fca5a5; }
 .tok-cmt { color: #8390ad; }
 
-.source {
-  margin-top: 32px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  color: var(--fg-subtle);
-  font-size: 12.5px;
-  overflow-wrap: anywhere;
-}
-
 /* ── Tarjetas ─────────────────────────────────────────────────────────── */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
 .card {

@@ -319,7 +319,7 @@ function renderEndpoint(state, page) {
             ${field('Ruta', `<input data-path="${esc(`${base}.path`)}" value="${esc(page.path || '')}" spellcheck="false" ${locked ? 'readonly data-locked="1"' : ''} />`, 'Empieza con /. Es relativa a la URL base.')}
             ${field('Autenticación', select(`${base}.auth`, page.auth, AUTH_OPTIONS))}
           </div>
-          ${field('Origen del contrato', `<input data-path="${esc(`${base}.source`)}" value="${esc(page.source || '')}" />`, 'Se muestra al pie de la página pública. Indicá el archivo de la API o quién confirmó el contrato.')}
+          ${field('Origen del contrato', `<input data-path="${esc(`${base}.source`)}" value="${esc(page.source || '')}" />`, 'Uso interno del equipo. No se muestra en la página pública.')}
           <h3>Para qué sirve</h3>
           ${stringList(`${base}.purpose`, page.purpose, 'Agregar párrafo')}
           <h3>Notas</h3>
