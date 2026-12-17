@@ -1,2 +1,4 @@
 node_modules/
 dist/
+# Configuración local de Claude Code (servidor de vista previa)
+.claude/
