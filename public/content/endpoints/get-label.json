@@ -19,8 +19,8 @@
     },
     {
       "tone": "warning",
-      "title": "A confirmar",
-      "text": "No está definido en la API si `link` es una URL pública, ni los valores de `type` y `contentType`, ni en qué momento del proceso la etiqueta ya está generada."
+      "title": "Valores que salen de las columnas",
+      "text": "El ejemplo con datos es una etiqueta observada: `type` fue `pdf`, `contentType` fue `application/pdf`, `link` es la descarga y `linkTracking` el seguimiento. Esos textos no están fijos en el controlador. Cuándo la etiqueta ya está generada tampoco está definido en la API."
     }
   ],
   "headers": [
@@ -34,6 +34,21 @@
   ],
   "request": [ { "deliveryNumber": "PED-DEMO-0001" } ],
   "responses": [
+    {
+      "title": "HTTP 200 — etiqueta generada",
+      "body": [
+        {
+          "link": "https://moderar.interbook.com.ar/Download?ua=11111111-2222-4333-8444-555555555555",
+          "links": [],
+          "type": "pdf",
+          "contentType": "application/pdf",
+          "id": "11111111-2222-4333-8444-555555555555",
+          "status": "OK",
+          "linkTracking": "https://www.interbook.com.ar/track?c=ABC123456789",
+          "base64": null
+        }
+      ]
+    },
     {
       "title": "HTTP 200 — forma del objeto",
       "body": [
@@ -63,6 +78,6 @@
   "considerations": [
     "Cuando hay filas, `link`, `type`, `contentType`, `id`, `status` y `linkTracking` salen de esas columnas. `links` queda `[]` y `base64` queda null: esta operación no los completa.",
     "Si `t` no viene y alguna fila no tiene `id`, la API pide la etiqueta a un servicio interno de empaque y reemplaza toda la lista con ese resultado. La forma de ese reemplazo es la misma clase, pero el contenido lo define ese servicio.",
-    "El ejemplo de campos es la forma del objeto, no una etiqueta real. `status` por default es `OK` y se pisa con la columna cuando hay filas."
+    "El ejemplo con campos en null muestra la forma del objeto. `status` por default es `OK` y se pisa con la columna cuando hay filas. En una etiqueta generada, `id` coincide con el parámetro `ua` de `link`."
   ]
 }
