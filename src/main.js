@@ -151,7 +151,7 @@ function previewBanner() {
 function footer() {
   return `
     <footer class="footer">
-      <p>Interbook · Logística para e&#8209;commerce</p>
+      <p>Interbook · Soluciones logísticas, distribución y e&#8209;commerce.</p>
       <p>© ${new Date().getFullYear()} Interbook</p>
     </footer>`;
 }
