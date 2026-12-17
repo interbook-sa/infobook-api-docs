@@ -19,8 +19,8 @@
     },
     {
       "tone": "warning",
-      "title": "Esquema no definido",
-      "text": "La forma de cada elemento de `response` no está en el código de la API. Pedí un ejemplo real para tu cuenta. Esta página no inventa campos de stock."
+      "title": "La API no mapea el artículo",
+      "text": "Cada elemento de `response` es el JSON de la columna `jsonArray`, sin un modelo C#. El ejemplo con datos es un artículo observado: si el procedimiento cambia nombres, la respuesta cambia con él."
     }
   ],
   "headers": [
@@ -36,6 +36,52 @@
   ],
   "request": { "dateFrom": null, "dateTo": null, "code": "SKU-001", "page": 1 },
   "responses": [
+    {
+      "title": "HTTP 200 — artículo con stock",
+      "body": {
+        "dateFrom": null,
+        "dateTo": null,
+        "page": 1,
+        "success": true,
+        "message": null,
+        "response": [
+          {
+            "id": 1001,
+            "name": "Artículo de ejemplo",
+            "code": "SKU-001",
+            "buyUnit": 1,
+            "shippingUnit": 1,
+            "stockUnit": 1,
+            "sellUnit": 1,
+            "presentations": [
+              {
+                "id": 2001,
+                "name": "UNIDAD",
+                "length": 20.0,
+                "width": 15.0,
+                "height": 1.0,
+                "gr": 150,
+                "factor": 1
+              },
+              {
+                "id": 2002,
+                "name": "Caja x 10",
+                "description": "Caja x 10",
+                "length": 30.0,
+                "width": 20.0,
+                "height": 18.0,
+                "gr": 1600,
+                "factor": 10
+              }
+            ],
+            "stock": [
+              { "quality": "BUENO", "status": "DISPONIBLE", "qty": 80, "position": "A-01-01" },
+              { "quality": "BUENO", "status": "DISPONIBLE", "qty": 19, "position": "B-02-03" }
+            ]
+          }
+        ]
+      }
+    },
     {
       "title": "HTTP 200 — sin filas o sin usuario",
       "body": {
@@ -67,6 +113,7 @@
   "considerations": [
     "La respuesta no copia `dateFrom`, `dateTo` ni `code` del request. Esos campos de la respuesta quedan en su default (`null`, `null` y `page = 1`) aunque hayas filtrado.",
     "El body completo se reenvía al procesamiento. Mandá solo `dateFrom`, `dateTo`, `code` y `page`.",
-    "El cURL de esta página no incluye `k`. Agregá el segmento solo si Interbook te dio esa clave y no vas a usar el token."
+    "El cURL de esta página no incluye `k`. Agregá el segmento solo si Interbook te dio esa clave y no vas a usar el token.",
+    "En un artículo encontrado, el procedimiento puede incluir unidades, `presentations` y `stock` por calidad, estado, cantidad y posición. Esos nombres no están declarados en C#."
   ]
 }
