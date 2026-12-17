@@ -14,7 +14,7 @@
       "items": [
         { "id": "login", "title": "Autenticación", "text": "Obtener el JWT" },
         { "id": "express-orders", "title": "Alta de pedidos", "text": "Recomendada: sincrónica" },
-        { "id": "track-orders", "title": "Tracking", "text": "Eventos de un envío" },
+        { "id": "track", "title": "Tracking", "text": "Eventos de un envío" },
         { "id": "shipping-cost", "title": "Costo de envío", "text": "Cotización por destino y carga" },
         { "id": "create-article", "title": "Artículos", "text": "Alta de un artículo" },
         { "id": "get-stock", "title": "Stock", "text": "Consulta de existencias" },

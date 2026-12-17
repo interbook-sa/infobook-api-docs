@@ -12,7 +12,7 @@
         ["200", "Respuesta normal y también login inválido, pedido rechazado, tracking sin filas y varios errores internos controlados."],
         ["401", "Falta el token, no es un JWT válido o está vencido, en las operaciones que exigen Bearer. El cuerpo va vacío y la razón es `Unauthorized`."],
         ["204", "`Documents` o `Getlabel` cuando el body de la acción es null."],
-        ["500", "El body llega vacío en `login`, `track_orders` y `track`. Es una excepción no controlada, no un error de negocio."],
+        ["500", "El body llega vacío en `login` y en `track`. Es una excepción no controlada, no un error de negocio."],
         ["404 / 405", "Ruta inexistente o método distinto de POST. Lo responde el framework, no una regla de Infobook."]
       ]
     },

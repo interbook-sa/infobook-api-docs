@@ -26,8 +26,9 @@ No documentes, aunque el método exista y responda:
 - Controladores de `interfaces` de tiendas y transportes (Mercado Libre, Shopify, Tienda Nube, WooCommerce, VTEX, Magento, Prestashop, WebPack, Cabify, Shipnow, PickIt, Rapiboy, Flash, EPSA, Cruz del Sur, Courier Express). Son webhooks o contratos de canal, no el SDK genérico.
 - `pedidosController`, `binit/logisticaController`, `inventarioController`, `EntidadesController`: integraciones anteriores o de un cliente puntual. El login de `api/interfaces/pedidos/Login` emite un token de memoria distinto del JWT.
 - TMS (`Controllers/Tms`), moderación de domicilios, sitio institucional, WhatsApp, reCAPTCHA, balanza, Power BI, Looker Studio, logger, utils, test y la app mobile.
+- `api/wms/track_orders` y `api/wms/tracking`. El historial publicado es `POST /api/wms/track`.
 
-Si aparece una operación nueva en `wmsController` y no cae en esa lista, documentala. Si el atributo `ApiExplorerSettings(IgnoreApi = true)` está presente, no alcanza para excluirla: `track_orders` y `getDeliveryDate` lo tienen y forman parte del contrato. Decidí por el uso, no por ese atributo.
+Si aparece una operación nueva en `wmsController` y no cae en esa lista, documentala. Si el atributo `ApiExplorerSettings(IgnoreApi = true)` está presente, no alcanza para excluirla: `track` y `getDeliveryDate` lo tienen y forman parte del contrato. `track_orders` también lo tiene y no se publica. Decidí por el uso, no por ese atributo.
 
 ## De dónde sale el contrato
 

@@ -10,7 +10,7 @@ Se documenta la API genérica con la que un sistema externo opera su cuenta: aut
 
 Queda afuera todo lo que es un canal ya construido (la tienda o el transporte llama a Interbook), un producto interno (TMS, colectores, moderación, tableros) o una herramienta peligrosa sin contrato de integración.
 
-`ApiExplorerSettings(IgnoreApi = true)` no se usó como filtro. `track_orders` y `getDeliveryDate` lo tienen y igual son parte del contrato. `POST /api/auth/token/` también lo tiene, y se excluye porque emite un JWT sin contraseña.
+`ApiExplorerSettings(IgnoreApi = true)` no se usó como filtro. `track` y `getDeliveryDate` lo tienen y igual son parte del contrato. `track_orders` también lo tiene y no se publica: el tracking del contrato es `POST /api/wms/track`. `POST /api/auth/token/` también lo tiene, y se excluye porque emite un JWT sin contraseña.
 
 ## Autenticación real
 
@@ -31,8 +31,7 @@ Todas son POST. El cuerpo es JSON.
 | Alta asincrónica | `/api/wms/orders` | Bearer | Misma validación. No devuelve `id` ni `uid`. Si no hay tracking, `message` es el texto en español de reintento, no el nombre del enum. Dispara la generación después de responder. |
 | Anulación | `/api/wms/cancelOrder` | Bearer | Manda `deliveryNumber` y `deliveryNumberOr`. `isModelValid()` existe y no se llama. `resultado = 1` es el default del objeto, no un éxito confirmado. |
 | Consulta de pedidos | `/api/wms/GetOrders` | Bearer | Filtra por `deliveryNumber`, fechas y `page`. El JSON de cada pedido sale de una columna del procesamiento. El mapeo C# está comentado y no corre. |
-| Tracking | `/api/wms/track_orders` | Bearer | Lee `trackingCode`. Renombra columnas solo si existen. Sin filas, código ajeno o error de consulta: `[]`. Body nulo: HTTP 500. |
-| Tracking anterior | `/api/wms/tracking` y `/api/wms/track` | Bearer | Misma consulta, campo `codigoTracking`, respuesta `{ resultado, Error }` y nombres de columna originales. |
+| Tracking | `/api/wms/track` | Bearer | Lee `codigoTracking`. No renombra columnas. Respuesta `{ resultado, Error }`. Body nulo: HTTP 500. `track_orders` y `tracking` existen y no se publican. |
 | Costo de envío | `/api/wms/GetShippingCost` | Opcional | No valida campos. `pais` default `AR`. `serviceCode` está en el modelo y no se envía al procesamiento. El detalle de la tarifa no está en el C#. |
 | Fecha de entrega | `/api/wms/getDeliveryDate` | Bearer | Exige `cp4`, `grams`, `cm3` y `quantity`, con los rangos que están en el método. El éxito es el escalar del procesamiento, sin un objeto definido en la API. |
 | Alta de artículo | `/api/wms/articles` | Bearer | Crea un artículo con `ArticuloAlta.ValidarEntrada` y la plantilla de alta. El éxito es HTTP 201 con `id`, `name`, `externalCode` y `active`. La validación y el catálogo responden 400 con `{ message, errors }`. Un duplicado interno responde 409. No publica los ids de cliente, rubro, tipo ni códigos. |

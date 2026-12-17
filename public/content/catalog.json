@@ -31,8 +31,7 @@
       "id": "tracking",
       "title": "Tracking",
       "items": [
-        { "type": "endpoint", "id": "track-orders" },
-        { "type": "endpoint", "id": "tracking-legacy" }
+        { "type": "endpoint", "id": "track" }
       ]
     },
     {

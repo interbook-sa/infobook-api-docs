@@ -14,8 +14,8 @@
   "notes": [
     {
       "tone": "warning",
-      "title": "Esquema de la cotización",
-      "text": "Servicio, monto y plazo no están definidos en el contrato C#. Pedile a Interbook un ejemplo real de `response` para tu cuenta antes de parsearlo. El ejemplo de esta página es el caso sin tarifa, que sí está definido."
+      "title": "La API no mapea la cotización",
+      "text": "`response` es el JSON de esa columna, sin un modelo C# en esta operación. La tarifa observada trae `name`, `code`, `description`, `currency`, `price`, `price_merchant`, `type`, `max_delivery_date` y `reference`. Si el procedimiento cambia nombres, la respuesta cambia con él."
     },
     {
       "tone": "danger",
@@ -48,6 +48,39 @@
     "pais": "AR"
   },
   "responses": [
+    {
+      "title": "HTTP 200 — cotización",
+      "body": {
+        "response": {
+          "rates": [
+            {
+              "name": "Envío a domicilio, 4 días hábiles",
+              "code": "SERV-DEMO",
+              "description": "",
+              "currency": "ARS",
+              "price": 15000.5,
+              "price_merchant": 15000.5,
+              "type": "ship",
+              "max_delivery_date": "2026-12-19T23:00:00",
+              "reference": "REF-DEMO-01"
+            }
+          ]
+        },
+        "messages": null,
+        "filters": {
+          "zipCode": "1414",
+          "gr": 800,
+          "boxes": 1,
+          "m3": 0,
+          "value": 45990.5,
+          "apiKey": "",
+          "serviceCode": null,
+          "typeShippingCost": "0",
+          "pais": "AR",
+          "data": null
+        }
+      }
+    },
     {
       "title": "HTTP 200 — sin cotización",
       "body": {
@@ -95,6 +128,7 @@
   ],
   "considerations": [
     "La API no valida los campos. Un campo omitido simplemente no aporta ese dato, salvo `pais`, que cae en `AR`.",
-    "Esta operación no devuelve el `serviceCode` que después exige el alta."
+    "Esta operación no devuelve el `serviceCode` que después exige el alta.",
+    "En la cotización observada, `typeShippingCost` volvió como `\"0\"` y `apiKey` como cadena vacía. `response.rates` trae nombre, código, precios, tipo `ship`, fecha máxima y `reference`."
   ]
 }

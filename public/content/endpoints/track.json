@@ -1,0 +1,135 @@
+{
+  "id": "track",
+  "title": "Consultar tracking",
+  "nav": "Tracking",
+  "summary": "Devuelve los eventos del envío identificado por codigoTracking.",
+  "method": "POST",
+  "path": "/api/wms/track",
+  "auth": "required",
+  "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (track)",
+  "purpose": [
+    "Busca el historial con `codigoTracking` y el usuario del token. Ejecuta `USP_SEL_C_PEDIDOS_EVENTOSLOG_X_COD_TRACKING` y devuelve el resultado sin renombrar columnas.",
+    "`codigoTracking` es el `trackingCode` que devolvió el alta. El número de tu pedido, el id de un canal de venta o el `id` interno no se envían en esta consulta."
+  ],
+  "notes": [
+    {
+      "tone": "note",
+      "title": "El C# no arma el esquema",
+      "text": "La respuesta es el sobre `{ resultado, Error }` de la consulta. Las columnas salen del procedimiento y el método no las declara ni las traduce. El ejemplo muestra una forma observada; pueden faltar columnas, venir en null o aparecer otras."
+    },
+    {
+      "tone": "danger",
+      "title": "Sin filas",
+      "text": "`resultado` vacío y `Error` vacío no distingue un código inexistente de un código de otro usuario. Si la consulta falla, `Error` trae el mensaje de la excepción y `resultado` queda vacío. Las dos respuestas son HTTP 200."
+    }
+  ],
+  "headers": [
+    { "name": "Authorization", "required": true, "description": "`Bearer <token>`." },
+    { "name": "Content-Type", "required": true, "description": "`application/json`." }
+  ],
+  "parameters": [
+    { "name": "codigoTracking", "in": "body", "type": "string", "required": "yes", "description": "El `trackingCode` del alta. El nombre del campo es `codigoTracking`. El método no valida que venga ni que sea distinto de vacío." }
+  ],
+  "groups": [
+    {
+      "title": "Campos de cada fila de resultado, si la columna viene",
+      "description": "Nombres originales del procedimiento. El ejemplo de la derecha usa valores ilustrativos.",
+      "parameters": [
+        { "name": "Orden", "in": "response", "type": "number", "required": "no", "description": "Orden del evento." },
+        { "name": "ClaveBuscada", "in": "response", "type": "string", "required": "no", "description": "Clave consultada. Coincide con `codigoTracking`." },
+        { "name": "idEvento", "in": "response", "type": "number", "required": "no", "description": "Identificador del evento." },
+        { "name": "Comprobante", "in": "response", "type": "string", "required": "no", "description": "Comprobante." },
+        { "name": "PedidoInterbook", "in": "response", "type": "number", "required": "no", "description": "Pedido Interbook." },
+        { "name": "Evento", "in": "response", "type": "string", "required": "no", "description": "Texto del evento. No hay un catálogo fijo en la API." },
+        { "name": "Fecha", "in": "response", "type": "string", "required": "no", "description": "Fecha del evento. El formato lo define el procesamiento." },
+        { "name": "Observaciones", "in": "response", "type": "string", "required": "no", "description": "Observaciones. Puede venir vacía." },
+        { "name": "Destino", "in": "response", "type": "number", "required": "no", "description": "Destino." },
+        { "name": "peso", "in": "response", "type": "number", "required": "no", "description": "Peso." },
+        { "name": "bultos", "in": "response", "type": "number", "required": "no", "description": "Bultos." },
+        { "name": "valorDeclarado", "in": "response", "type": "number", "required": "no", "description": "Valor declarado." },
+        { "name": "M3", "in": "response", "type": "number", "required": "no", "description": "Volumen. Puede venir null." },
+        { "name": "fechaDespacho", "in": "response", "type": "string", "required": "no", "description": "Fecha de despacho. Puede venir null." },
+        { "name": "fechaProbableEntrega", "in": "response", "type": "string", "required": "no", "description": "Fecha probable de entrega. Puede venir null." },
+        { "name": "transporte", "in": "response", "type": "string", "required": "no", "description": "Transporte." },
+        { "name": "codTransporte", "in": "response", "type": "string", "required": "no", "description": "Código de transporte." },
+        { "name": "codTransporteTracking", "in": "response", "type": "string", "required": "no", "description": "Tracking del transportista." },
+        { "name": "codPedido", "in": "response", "type": "string", "required": "no", "description": "Código de pedido." },
+        { "name": "HojadeRuta", "in": "response", "type": "string", "required": "no", "description": "Hoja de ruta. Puede venir null." },
+        { "name": "PesoAforado", "in": "response", "type": "number", "required": "no", "description": "Peso aforado. Puede venir null." }
+      ]
+    }
+  ],
+  "request": { "codigoTracking": "ABC123456789" },
+  "responses": [
+    {
+      "title": "HTTP 200 — con eventos",
+      "body": {
+        "resultado": [
+          {
+            "Orden": 1,
+            "ClaveBuscada": "ABC123456789",
+            "idEvento": 1001,
+            "Comprobante": "PED-DEMO-0001",
+            "PedidoInterbook": 1002458,
+            "Evento": "Pedido generado",
+            "Fecha": "2026-12-02T11:30:00",
+            "Observaciones": "",
+            "Destino": 100001,
+            "peso": 10.0,
+            "bultos": 2,
+            "valorDeclarado": 1.0,
+            "M3": null,
+            "fechaDespacho": null,
+            "fechaProbableEntrega": "2026-12-12T00:00:00",
+            "transporte": "Transporte Demo",
+            "codTransporte": "9001",
+            "codTransporteTracking": "ABC123456789",
+            "codPedido": "PED-DEMO-0001",
+            "HojadeRuta": null,
+            "PesoAforado": null
+          },
+          {
+            "Orden": 2,
+            "ClaveBuscada": "ABC123456789",
+            "idEvento": 1002,
+            "Comprobante": "PED-DEMO-0001",
+            "PedidoInterbook": 1002458,
+            "Evento": "En preparación",
+            "Fecha": "2026-12-02T11:30:00",
+            "Observaciones": "",
+            "Destino": 100001,
+            "peso": 10.0,
+            "bultos": 2,
+            "valorDeclarado": 1.0,
+            "M3": null,
+            "fechaDespacho": null,
+            "fechaProbableEntrega": "2026-12-12T00:00:00",
+            "transporte": "Transporte Demo",
+            "codTransporte": "9001",
+            "codTransporteTracking": "ABC123456789",
+            "codPedido": "PED-DEMO-0001",
+            "HojadeRuta": null,
+            "PesoAforado": null
+          }
+        ],
+        "Error": ""
+      }
+    },
+    {
+      "title": "HTTP 200 — sin filas",
+      "body": { "resultado": [], "Error": "" }
+    }
+  ],
+  "errors": [
+    { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
+    { "situation": "Sin eventos para ese código y ese usuario", "http": "200", "body": "`resultado` vacío y `Error` vacío." },
+    { "situation": "Falla de la consulta", "http": "200", "body": "`Error` trae el mensaje de la excepción y `resultado` queda vacío." },
+    { "situation": "Body nulo, sin JSON", "http": "500", "body": "El método lee `codigoTracking` sin comprobar el objeto." },
+    { "situation": "`codigoTracking` ausente o vacío", "http": "200", "body": "No hay validación. El valor se envía al procedimiento." }
+  ],
+  "considerations": [
+    "No hay un endpoint de estado actual separado del historial.",
+    "No hay hitos obligatorios (retiro, planta, calle, entregado) definidos en la API.",
+    "La URL de seguimiento del transportista no la arma esta operación. `linkTracking` aparece en [etiquetas](#/get-label)."
+  ]
+}
