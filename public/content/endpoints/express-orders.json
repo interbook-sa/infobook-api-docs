@@ -33,7 +33,7 @@
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
-    { "name": "serviceCode", "in": "body", "type": "string", "required": "yes", "description": "Código de la operatoria. `00034`: pedido con stock. `00035`: crossdocking, solo envío. `00036`: crossdocking, retiro y envío. `00037`: orden de retiro. Qué enviar con cada uno está al final de esta página." },
+    { "name": "serviceCode", "in": "body", "type": "string", "required": "yes", "description": "Código de la operatoria. Cada cuenta tiene los suyos y los entrega Interbook. Los de la cuenta demo, y qué enviar en cada operación, están al final de esta página." },
     { "name": "deliveryNumber", "in": "body", "type": "string", "required": "yes", "description": "Número de remito o de pedido de tu sistema. Tiene que ser único: no reutilices el de un pedido anterior ni lo repitas dentro de la misma llamada. También identifica el elemento en la respuesta." },
     { "name": "urgent", "in": "body", "type": "boolean", "required": "no", "description": "`true` si el pedido es urgente, `false` si es normal. Si se omite, se envía `false`." },
     { "name": "payment", "in": "body", "type": "boolean", "required": "no", "description": "`true` si Interbook tiene que hacer una cobranza en tu nombre al entregar. Antes tenés que haberle entregado a Interbook un talonario de recibos. Default `false`." },
@@ -216,10 +216,10 @@
   ],
   "extraBlocks": [
     { "type": "h2", "text": "Qué enviar según la operación" },
-    { "type": "p", "text": "El `serviceCode` define la operatoria, y de ella dependen los datos que hacen falta." },
+    { "type": "p", "text": "El `serviceCode` define la operatoria, y de ella dependen los datos que hacen falta. Los códigos de esta tabla son los de la cuenta demo: en tu integración usá los que Interbook le asignó a tu cuenta." },
     {
       "type": "table",
-      "headers": ["Service code", "Operación", "Domicilios", "Contenido"],
+      "headers": ["Código en la cuenta demo", "Operación", "Domicilios", "Contenido"],
       "rows": [
         ["`00034`", "Pedido con stock: la mercadería sale de tu stock en Interbook.", "`destinationAddress`", "`details`, al menos una línea."],
         ["`00035`", "Crossdocking, solo envío.", "`destinationAddress`", "`boxes`"],
@@ -227,6 +227,6 @@
         ["`00037`", "Orden de retiro: Interbook busca la mercadería y la lleva a tu stock.", "`originAddress`", "`details` si la mercadería entra a tu stock."]
       ]
     },
-    { "type": "callout", "tone": "warning", "title": "La API no controla esta tabla", "text": "La validación no compara el `serviceCode` con los domicilios ni con el contenido. Un dato que falte no se rechaza en esta validación. Confirmá con Interbook qué operatorias tenés habilitadas." }
+    { "type": "callout", "tone": "warning", "title": "La API no controla esta tabla", "text": "La validación no compara el `serviceCode` con los domicilios ni con el contenido. Un dato que falte no se rechaza en esta validación. Confirmá con Interbook qué operatorias tenés habilitadas y con qué códigos." }
   ]
 }

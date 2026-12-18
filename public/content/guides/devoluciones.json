@@ -16,7 +16,7 @@
       "type": "table",
       "headers": [
         "Caso",
-        "Service code",
+        "Código en la cuenta demo",
         "Enviá",
         "Omití"
       ],
@@ -34,6 +34,10 @@
           "Ninguno de los dos."
         ]
       ]
+    },
+    {
+      "type": "p",
+      "text": "Los códigos de la tabla y de los ejemplos son los de la cuenta demo. En tu integración usá los que Interbook le asignó a tu cuenta para esas operaciones."
     },
     {
       "type": "p",
@@ -77,7 +81,7 @@
       "type": "callout",
       "tone": "warning",
       "title": "A confirmar",
-      "text": "El cuerpo no tiene un campo que marque la operación como devolución: la define el `serviceCode`. Los códigos de esta página son los de la orden de retiro y el retiro con envío. Confirmá con Interbook que los tenés habilitados y que son los que corresponden a tus devoluciones."
+      "text": "El cuerpo no tiene un campo que marque la operación como devolución: la define el `serviceCode`. En esta página se usan los de la orden de retiro y el retiro con envío de la cuenta demo. Pedile a Interbook los de tu cuenta y confirmá que son los que corresponden a tus devoluciones."
     }
   ]
 }

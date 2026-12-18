@@ -8,7 +8,7 @@
     {
       "type": "ol",
       "items": [
-        "Pedí a Interbook el usuario y la contraseña, y elegí el `serviceCode` de tu operación en [Alta de pedidos](#/express-orders).",
+        "Pedí a Interbook el usuario, la contraseña y los `serviceCode` de tu cuenta. Qué enviar en cada operación está en [Alta de pedidos](#/express-orders).",
         "Obtené el token con [login](#/login). Confirmá que el cuerpo no sea `Wrong username/password.`.",
         "Creá el pedido con [expressOrders](#/express-orders). La llamada espera a que el pedido exista y devuelve `id`, `uid` y `trackingCode`.",
         "Revisá cada elemento de la respuesta. El pedido quedó creado si trae `id` y `trackingCode`, y `messages` es null o tiene `code` en `0`.",
@@ -40,7 +40,7 @@
     {
       "type": "ul",
       "items": [
-        "Tengo el usuario y la contraseña que entrega Interbook, y sé qué `serviceCode` corresponde a mi operación.",
+        "Tengo el usuario y la contraseña que entrega Interbook, y el `serviceCode` de mi cuenta para cada operación.",
         "Renuevo el token antes del vencimiento y no pido uno por cada consulta.",
         "Uso un `deliveryNumber` único por pedido y no reutilizo el de un pedido anterior.",
         "No envío `lotName` en los pedidos habituales.",
