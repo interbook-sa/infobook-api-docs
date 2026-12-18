@@ -8,9 +8,9 @@
     {
       "type": "ol",
       "items": [
-        "Pedí a Interbook el usuario y la contraseña, y elegí el `serviceCode` de tu operación en [Alta sincrónica](#/express-orders).",
+        "Pedí a Interbook el usuario y la contraseña, y elegí el `serviceCode` de tu operación en [Alta de pedidos](#/express-orders).",
         "Obtené el token con [login](#/login). Confirmá que el cuerpo no sea `Wrong username/password.`.",
-        "Creá el pedido con [expressOrders](#/express-orders). Es la alta que espera a que el pedido exista y devuelve `id`, `uid` y `trackingCode`.",
+        "Creá el pedido con [expressOrders](#/express-orders). La llamada espera a que el pedido exista y devuelve `id`, `uid` y `trackingCode`.",
         "Revisá cada elemento de la respuesta. El pedido quedó creado si trae `id` y `trackingCode`, y `messages` es null o tiene `code` en `0`.",
         "Persistí `deliveryNumber`, `id`, `uid` y `trackingCode`.",
         "Consultá eventos con [track](#/track). El body lleva `codigoTracking` con el `trackingCode` del alta. El número de tu pedido no sirve para el historial.",

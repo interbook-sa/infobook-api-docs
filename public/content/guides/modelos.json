@@ -4,7 +4,7 @@
   "nav": "Modelos",
   "summary": "Objetos que comparten el alta de pedidos. El contrato completo de cada operación está en su página.",
   "blocks": [
-    { "type": "p", "text": "El alta recibe un array de pedidos. La validación solo exige `serviceCode`, `deliveryNumber` y, si mandás un domicilio, `name`, `street`, `city` y `state` de ese domicilio. El resto puede hacer falta según la operación. El significado de cada campo, sus valores y qué enviar en cada caso están en [Alta sincrónica](#/express-orders). Las [devoluciones](#/devoluciones) usan estos mismos objetos." },
+    { "type": "p", "text": "El alta recibe un array de pedidos. La validación solo exige `serviceCode`, `deliveryNumber` y, si mandás un domicilio, `name`, `street`, `city` y `state` de ese domicilio. El resto puede hacer falta según la operación. El significado de cada campo, sus valores y qué enviar en cada caso están en [Alta de pedidos](#/express-orders). Las [devoluciones](#/devoluciones) usan estos mismos objetos." },
     { "type": "h2", "text": "Pedido" },
     {
       "type": "table",
@@ -24,7 +24,7 @@
       ]
     },
     { "type": "h2", "text": "Domicilio" },
-    { "type": "p", "text": "En [expressOrders](#/express-orders) usá `apartment` para el departamento: la API copia ese valor a `appartment` (con esa grafía) antes de guardar el pedido. En [orders](#/orders) no hace esa copia, así que enviá `appartment`. Ese nombre sirve en las dos operaciones." },
+    { "type": "p", "text": "Usá `apartment` para el departamento. La API copia ese valor a `appartment` (con esa grafía) antes de guardar el pedido. Si solo enviás `appartment`, se conserva." },
     {
       "type": "table",
       "headers": ["Campo", "Tipo"],
@@ -43,7 +43,7 @@
         ["Contacto", "`name`, `range1From`, `range1To`, `range2From`, `range2To` (string con la hora en número) e `info`."],
         ["Info de contacto", "`type` (integer, de `1` a `7`) y `value` (string)."],
         ["Transporte", "`paymentType` (integer, `0` o `1`, opcional), `pickup` (boolean, opcional) y `address` (Domicilio)."],
-        ["Detalle", "`code`, `lotName`, `description` (string), `qty` (number) y `pricePerUnit` (number, opcional). `lotName` es excepcional: ver [Alta sincrónica](#/express-orders)."],
+        ["Detalle", "`code`, `lotName`, `description` (string), `qty` (number) y `pricePerUnit` (number, opcional). `lotName` es excepcional: ver [Alta de pedidos](#/express-orders)."],
         ["Bulto", "`height`, `width`, `lenght` (integer, en centímetros; se escribe `lenght`), `gr` (gramos), `pallet` (`0` caja, `1` pallet), `code` y `pricePerUnit` opcional."],
         ["Documento", "`type`, `document` (string) y `amount` (decimal, opcional)."],
         ["Nota", "`type` (integer, de `2` a `5`) y `note` (string)."]
@@ -51,6 +51,6 @@
     },
     { "type": "callout", "tone": "warning", "title": "La API no valida los valores", "text": "Los valores de `type`, `paymentType` y `pallet`, las unidades y los formatos son los que usa Interbook, pero la API acepta cualquier número o texto del tipo correcto. Validalos antes de enviar. Los tipos de Documento no están publicados: confirmalos con Interbook." },
     { "type": "h2", "text": "Respuesta del alta" },
-    { "type": "p", "text": "`expressOrders` devuelve `id`, `idZone`, `roadMapCode`, `deliveryNumber`, `sla`, `trackingCode`, `uid` y `messages`. `orders` devuelve solo `deliveryNumber`, `sla`, `trackingCode` y `messages`. `roadMapCode` queda null en el alta: pertenece a otro flujo que este portal no publica." }
+    { "type": "p", "text": "`expressOrders` devuelve `id`, `idZone`, `roadMapCode`, `deliveryNumber`, `sla`, `trackingCode`, `uid` y `messages`. `roadMapCode` queda null en el alta: pertenece a otro flujo que este portal no publica." }
   ]
 }

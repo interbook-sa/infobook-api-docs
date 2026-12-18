@@ -3,7 +3,7 @@
     {
       "id": "validation",
       "title": "Validación de la API",
-      "note": "Estos códigos los arma la API antes de dar por válido el pedido, o cuando el cuerpo llega vacío. `message` es el nombre del código, salvo el caso especial de `orders` indicado en esa página.",
+      "note": "Estos códigos los arma la API antes de dar por válido el pedido, o cuando el cuerpo llega vacío. `message` es el nombre del código.",
       "items": [
         { "code": 1000, "name": "DATA_INVALID", "cause": "El body es nulo o el array está vacío. En `expressOrders`, también cubre una excepción al procesar ese pedido." },
         { "code": 1001, "name": "MISSING_SERVICECODE", "cause": "Falta `serviceCode`." },
@@ -23,7 +23,7 @@
       "title": "Procesamiento del pedido",
       "note": "La API define estos códigos y puede devolverlos cuando el procesamiento interno rechaza el pedido. El código C# no describe la condición exacta de 2001, 2002 y 2003: eso lo resuelve Infobook para tu cuenta.",
       "items": [
-        { "code": 999, "name": "TRY_AGAIN_PLEASE", "cause": "En `orders`, el alta no obtuvo `trackingCode`. El texto de `message` en ese caso es `No pudimos procesar su solicitud, por favor intente de nuevo!`. El mismo código se usa como error interno en consultas que lo documentan." },
+        { "code": 999, "name": "TRY_AGAIN_PLEASE", "cause": "Error interno en consultas como `GetOrders` y `GetShippingCost`. Volvé a intentar." },
         { "code": 2001, "name": "INVALID_SERVICECODE", "cause": "Definido para un `serviceCode` no aceptado. La condición exacta no está en el código de la API." },
         { "code": 2002, "name": "REPEATED_DELIVERYNUMBER", "cause": "Definido para un `deliveryNumber` repetido. Los números de pedido son únicos y no se reutilizan." },
         { "code": 2003, "name": "INVALID_TRANSPORT", "cause": "Definido para un transporte no aceptado. La condición exacta no está en el código de la API." },

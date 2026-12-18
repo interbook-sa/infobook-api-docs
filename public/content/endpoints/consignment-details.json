@@ -24,7 +24,7 @@
   ],
   "parameters": [
     { "name": "deliveryNumber", "in": "body", "type": "string", "required": "recommended", "description": "Número externo del pedido. Hace falta este campo o `id`." },
-    { "name": "id", "in": "body", "type": "integer", "required": "recommended", "description": "`id` devuelto por el alta sincrónica. Un `id` en 0 pasa la validación y se envía al procesamiento." }
+    { "name": "id", "in": "body", "type": "integer", "required": "recommended", "description": "`id` devuelto por el [alta](#/express-orders). Un `id` en 0 pasa la validación y se envía al procesamiento." }
   ],
   "request": { "deliveryNumber": "PED-DEMO-0001", "id": null },
   "responses": [

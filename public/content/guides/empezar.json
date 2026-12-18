@@ -6,7 +6,7 @@
   "blocks": [
     { "type": "h2", "text": "Qué cubre este portal" },
     { "type": "p", "text": "La API de integración genérica vive en `https://apiexterna.interbook.com.ar`. Todas las rutas de esta documentación son relativas a esa base. El intercambio es JSON sobre HTTPS y las operaciones publicadas acá son `POST`, también las consultas." },
-    { "type": "p", "text": "Interbook te entrega un usuario y una contraseña de API. Para dar de alta pedidos también necesitás el `serviceCode` de la operatoria: los códigos están en [Alta sincrónica](#/express-orders). Si vas a probar, pedile además códigos de artículo para hacerlo." },
+    { "type": "p", "text": "Interbook te entrega un usuario y una contraseña de API. Para dar de alta pedidos también necesitás el `serviceCode` de la operatoria: los códigos están en [Alta de pedidos](#/express-orders). Si vas a probar, pedile además códigos de artículo para hacerlo." },
     { "type": "h2", "text": "Ambientes" },
     {
       "type": "table",
@@ -24,7 +24,7 @@
       "type": "cards",
       "items": [
         { "id": "login", "title": "Autenticación", "text": "Obtener el JWT" },
-        { "id": "express-orders", "title": "Alta de pedidos", "text": "Recomendada: sincrónica" },
+        { "id": "express-orders", "title": "Alta de pedidos", "text": "Crear uno o más pedidos" },
         { "id": "track", "title": "Tracking", "text": "Eventos de un envío" },
         { "id": "shipping-cost", "title": "Costo de envío", "text": "Cotización por destino y carga" },
         { "id": "create-article", "title": "Artículos", "text": "Alta de un artículo" },

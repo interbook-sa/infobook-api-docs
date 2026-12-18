@@ -1,15 +1,15 @@
 {
   "id": "express-orders",
-  "title": "Alta sincrónica de pedidos",
-  "nav": "Alta sincrónica",
+  "title": "Alta de pedidos",
+  "nav": "Alta de pedidos",
   "summary": "Registra uno o más pedidos y espera a que Infobook los genere antes de responder.",
   "method": "POST",
   "path": "/api/wms/expressOrders",
   "auth": "required",
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (expressOrders) y Models/Orders.cs",
   "purpose": [
-    "Es la forma recomendada de crear pedidos. El body es un array: cada elemento es un pedido y la respuesta trae un elemento por cada uno, asociado por `deliveryNumber`.",
-    "A diferencia de [orders](#/orders), esta operación completa la generación en la misma llamada y puede devolver `id`, `uid`, `trackingCode` y `sla`."
+    "Crea pedidos. El body es un array: cada elemento es un pedido y la respuesta trae un elemento por cada uno, asociado por `deliveryNumber`.",
+    "La generación se completa en la misma llamada: la respuesta puede traer `id`, `uid`, `trackingCode` y `sla`."
   ],
   "notes": [
     {
@@ -209,7 +209,7 @@
   "considerations": [
     "`id`, `uid`, `idZone`, `sla` y `trackingCode` pueden ser completados por el procesamiento después de la validación. `sla` sin valor queda en `0001-01-01T00:00:00`.",
     "`roadMapCode` no se informa en esta operación: queda null.",
-    "La llamada espera la generación. Puede tardar más que el alta asincrónica.",
+    "La llamada espera a que termine la generación. Tenelo en cuenta al definir el tiempo de espera de tu cliente, sobre todo si enviás varios pedidos juntos.",
     "Los códigos 2001 y 2003 están definidos, pero la condición exacta no está en la API. Ver [errores](#/errores).",
     "Las devoluciones se dan de alta con esta misma operación y el mismo cuerpo. Qué domicilio enviar en cada caso está en [Alta de devoluciones](#/devoluciones).",
     "El ejemplo incluye `details` y `boxes` para mostrar la forma de los dos. En un pedido real enviá el que corresponda a tu operación."

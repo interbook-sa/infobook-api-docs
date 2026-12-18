@@ -6,7 +6,7 @@
   "blocks": [
     {
       "type": "p",
-      "text": "Una devolución no tiene una operación propia. Se envía con la misma estructura que un pedido, a [expressOrders](#/express-orders) o a [orders](#/orders), y valen las mismas reglas, incluido el `deliveryNumber` único. Lo que cambia es qué domicilio informás."
+      "text": "Una devolución no tiene una operación propia. Se envía con la misma estructura que un pedido, a [expressOrders](#/express-orders), y valen las mismas reglas, incluido el `deliveryNumber` único. Lo que cambia es qué domicilio informás."
     },
     {
       "type": "h2",
@@ -51,7 +51,7 @@
     },
     {
       "type": "p",
-      "text": "En `originTransport` podés indicar cómo llega la mercadería: `pickup` en `false` si la retira Interbook, en `true` si la llevan a un depósito. `paymentType` indica quién paga el envío. Los valores están en Transporte, en [Alta sincrónica](#/express-orders)."
+      "text": "En `originTransport` podés indicar cómo llega la mercadería: `pickup` en `false` si la retira Interbook, en `true` si la llevan a un depósito. `paymentType` indica quién paga el envío. Los valores están en Transporte, en [Alta de pedidos](#/express-orders)."
     },
     {
       "type": "p",

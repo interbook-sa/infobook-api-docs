@@ -4,7 +4,6 @@
 export const VERIFIED_ROUTES = {
   login: ['POST', '/api/auth/login/'],
   'express-orders': ['POST', '/api/wms/expressOrders'],
-  orders: ['POST', '/api/wms/orders'],
   'cancel-order': ['POST', '/api/wms/cancelOrder'],
   'get-orders': ['POST', '/api/wms/GetOrders'],
   track: ['POST', '/api/wms/track'],

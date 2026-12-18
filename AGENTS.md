@@ -21,6 +21,7 @@ Documentá la API genérica de integración:
 No documentes, aunque el método exista y responda:
 
 - `POST /api/auth/token/`: emite un JWT a partir de un id de usuario, sin contraseña.
+- `POST /api/wms/orders`: alta asincrónica. La única alta publicada es `POST /api/wms/expressOrders`.
 - `api/wms/getUtcDate`, `api/wms/sleep`, `api/structure/orders`.
 - `roadMap` y `cancelRoadMap`: hojas de ruta internas. Además responden éxito sin mirar el error del procedimiento.
 - `EjecutarSPController`: ejecuta procedimientos arbitrarios.
