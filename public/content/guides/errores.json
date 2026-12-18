@@ -24,6 +24,6 @@
     { "type": "errorCodes", "group": "processing" },
     { "type": "h3", "text": "Nombres que existen y hoy no se validan" },
     { "type": "errorCodes", "group": "defined-not-checked" },
-    { "type": "callout", "tone": "warning", "title": "A confirmar con Interbook", "text": "Los códigos 2001, 2002 y 2003 están definidos. La situación de negocio exacta (servicio inválido, pedido repetido, transporte inválido) la decide el procesamiento y no está escrita en la API." }
+    { "type": "callout", "tone": "warning", "title": "A confirmar con Interbook", "text": "Los códigos 2001, 2002 y 2003 están definidos y los decide el procesamiento. La condición exacta de 2001 (servicio inválido) y 2003 (transporte inválido) no está escrita en la API. En 2002 la regla es que el `deliveryNumber` no se reutiliza; falta confirmar si se controla por cuenta o por servicio." }
   ]
 }

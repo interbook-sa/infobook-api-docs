@@ -18,6 +18,7 @@
         "La etiqueta puede no existir en el momento del alta. [Getlabel](#/get-label) lo indica con `Orden inexistente o no generada!`."
       ]
     },
+    { "type": "p", "text": "Podés hacer este recorrido sin escribir código desde la vista Probar de cada operación: ver [Empezar](#/empezar). Los ejemplos que siguen son para una terminal." },
     { "type": "h2", "text": "Bash" },
     { "type": "p", "text": "El login devuelve el JWT como string JSON, con comillas. Hay que sacarlas y rechazar el texto de credenciales inválidas." },
     {
@@ -41,7 +42,8 @@
       "items": [
         "Tengo usuario, contraseña y `serviceCode` entregados por Interbook.",
         "Renuevo el token antes del vencimiento y no pido uno por cada consulta.",
-        "Uso un `deliveryNumber` distinto por pedido dentro de la misma llamada.",
+        "Uso un `deliveryNumber` único por pedido y no reutilizo el de un pedido anterior.",
+        "No envío `lotName` en los pedidos habituales.",
         "Siempre envío `dispatchDate`. Si lo omito, la API transmite `0001-01-01T00:00:00`.",
         "Mi parser de tracking ignora campos desconocidos y tolera campos ausentes.",
         "Trato HTTP 200 con `messages`, con `Error` con texto o con `resultado` vacío como un resultado de negocio, no como un éxito automático.",

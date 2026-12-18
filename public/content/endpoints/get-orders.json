@@ -211,6 +211,7 @@
   "considerations": [
     "`filters` repite el body ya ligado, incluidos los null.",
     "En un pedido encontrado, el procedimiento puede incluir `status`, domicilio, transporte, `details`, `boxes`, `documents`, `stock_movements` y `events`. Esos nombres no están declarados en C#.",
+    "`status` es el estado del pedido. La API no publica la lista de valores posibles. Ver [Eventos del pedido](#/eventos-pedido).",
     "El historial por código de seguimiento es [track](#/track). Esta consulta filtra por `deliveryNumber`, no por `codigoTracking`."
   ]
 }

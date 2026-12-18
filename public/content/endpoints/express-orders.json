@@ -21,6 +21,11 @@
       "tone": "warning",
       "title": "A confirmar",
       "text": "La API solo exige `serviceCode` y `deliveryNumber`, más los cuatro campos del domicilio si lo enviás. Según tu servicio, Infobook puede necesitar destino, detalle o bultos para generar el pedido."
+    },
+    {
+      "tone": "warning",
+      "title": "No envíes lote en los pedidos habituales",
+      "text": "Lo esperado es que las líneas viajen sin `lotName`: es un dato opcional y excepcional. Si lo informás y el stock disponible no coincide con ese lote, el pedido puede quedar bloqueado. Además, informarlo no garantiza que se prepare ese lote: el picking intenta respetarlo, pero prioriza la agilidad del proceso."
     }
   ],
   "headers": [
@@ -29,7 +34,7 @@
   ],
   "parameters": [
     { "name": "serviceCode", "in": "body", "type": "string", "required": "yes", "description": "Código de servicio entregado por Interbook." },
-    { "name": "deliveryNumber", "in": "body", "type": "string", "required": "yes", "description": "Número de pedido de tu sistema. Identifica el elemento en la respuesta. Usá uno distinto por pedido dentro de la misma llamada." },
+    { "name": "deliveryNumber", "in": "body", "type": "string", "required": "yes", "description": "Número de pedido de tu sistema. Tiene que ser único: no reutilices el de un pedido anterior ni lo repitas dentro de la misma llamada. También identifica el elemento en la respuesta." },
     { "name": "urgent", "in": "body", "type": "boolean", "required": "no", "description": "Pedido urgente. Si se omite, se envía `false`." },
     { "name": "payment", "in": "body", "type": "boolean", "required": "no", "description": "Indicador de pago. Default `false`." },
     { "name": "blockDelivery", "in": "body", "type": "boolean", "required": "no", "description": "Bloqueo de entrega. Default `false`." },
@@ -37,13 +42,13 @@
     { "name": "pickup", "in": "body", "type": "boolean", "required": "no", "description": "Indicador de retiro. Default `false`." },
     { "name": "dispatchDate", "in": "body", "type": "datetime", "required": "recommended", "description": "Fecha de despacho en ISO 8601. Si se omite, se transmite `0001-01-01T00:00:00`." },
     { "name": "legalValue", "in": "body", "type": "decimal", "required": "recommended", "description": "Valor declarado. Si se omite, se transmite `0`." },
-    { "name": "destinationAddress", "in": "body", "type": "Domicilio", "required": "recommended", "description": "Domicilio de destino. Si lo enviás, `name`, `street`, `city` y `state` pasan a ser obligatorios." },
-    { "name": "originAddress", "in": "body", "type": "Domicilio", "required": "no", "description": "Domicilio de origen. Misma regla: si está presente, exige `name`, `street`, `city` y `state`." },
+    { "name": "destinationAddress", "in": "body", "type": "Domicilio", "required": "recommended", "description": "Domicilio de destino. Si lo enviás, `name`, `street`, `city` y `state` pasan a ser obligatorios. En una [devolución](#/devoluciones) habitual se omite." },
+    { "name": "originAddress", "in": "body", "type": "Domicilio", "required": "no", "description": "Domicilio de origen. Misma regla: si está presente, exige `name`, `street`, `city` y `state`. En una [devolución](#/devoluciones) es la dirección donde se retira la mercadería." },
     { "name": "transport", "in": "body", "type": "Transporte", "required": "no", "description": "Datos de transporte. La API no lo exige." },
     { "name": "originTransport", "in": "body", "type": "Transporte", "required": "no", "description": "Transporte de origen." },
     { "name": "documents", "in": "body", "type": "Documento[]", "required": "no", "description": "Documentos asociados. Ver [modelos](#/modelos)." },
     { "name": "notes", "in": "body", "type": "Nota[]", "required": "no", "description": "Notas. `type` es un entero cuyo catálogo no está en la API." },
-    { "name": "details", "in": "body", "type": "Detalle[]", "required": "recommended", "description": "Líneas del pedido. La API no rechaza un alta sin líneas." },
+    { "name": "details", "in": "body", "type": "Detalle[]", "required": "recommended", "description": "Líneas del pedido. La API no rechaza un alta sin líneas. Los campos están en Detalle, más abajo." },
     { "name": "boxes", "in": "body", "type": "Bulto[]", "required": "recommended", "description": "Bultos. En el alto, ancho y largo, el largo se llama `lenght`." }
   ],
   "groups": [
@@ -68,6 +73,17 @@
         { "name": "taxIdtype", "in": "body", "type": "string", "required": "no", "description": "Tipo de identificación tributaria." },
         { "name": "taxId", "in": "body", "type": "string", "required": "no", "description": "Número de identificación tributaria." },
         { "name": "contacts", "in": "body", "type": "Contacto[]", "required": "no", "description": "Contactos. Cada uno tiene `name`, rangos horarios (`range1From`, `range1To`, `range2From`, `range2To`) e `info`: array de `{ type, value }`." }
+      ]
+    },
+    {
+      "title": "Detalle",
+      "description": "Cada elemento de `details`. La API no valida estos campos.",
+      "parameters": [
+        { "name": "code", "in": "body", "type": "string", "required": "recommended", "description": "Código del artículo." },
+        { "name": "qty", "in": "body", "type": "number", "required": "recommended", "description": "Cantidad. Si se omite, se transmite `0`." },
+        { "name": "description", "in": "body", "type": "string", "required": "no", "description": "Descripción del artículo." },
+        { "name": "pricePerUnit", "in": "body", "type": "number", "required": "no", "description": "Precio por unidad." },
+        { "name": "lotName", "in": "body", "type": "string", "required": "no", "description": "Nombre del lote. Uso excepcional: en la operación habitual no lo envíes. Ver la advertencia sobre lotes al comienzo de esta página." }
       ]
     }
   ],
@@ -132,6 +148,7 @@
     { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
     { "situation": "Body nulo o array vacío", "http": "200", "body": "Un elemento con `messages.code = 1000` y `message = DATA_INVALID`." },
     { "situation": "Falta un campo exigido", "http": "200", "body": "`messages.code` y `messages.message` con el nombre del código. Ver [errores](#/errores)." },
+    { "situation": "El `deliveryNumber` ya fue usado", "http": "200", "body": "El código definido para este caso es `messages.code = 2002`, `REPEATED_DELIVERYNUMBER`. Lo emite el procesamiento, no la validación previa." },
     { "situation": "El procesamiento rechaza el pedido", "http": "200", "body": "`messages.code` numérico y `messages.message` con el texto que devuelve el procesamiento." },
     { "situation": "La generación no crea el pedido", "http": "200", "body": "`messages.code = 3001` y `message = NO_ORDER` cuando no hay `id` ni otro mensaje." },
     { "situation": "Excepción al procesar ese elemento", "http": "200", "body": "`messages.code = 1000`. El resto del array se sigue procesando." }
@@ -140,6 +157,7 @@
     "`id`, `uid`, `idZone`, `sla` y `trackingCode` pueden ser completados por el procesamiento después de la validación. `sla` sin valor queda en `0001-01-01T00:00:00`.",
     "`roadMapCode` no se informa en esta operación: queda null.",
     "La llamada espera la generación. Puede tardar más que el alta asincrónica.",
-    "Los códigos 2001, 2002 y 2003 están definidos, pero la condición exacta no está en la API. Ver [errores](#/errores)."
+    "Los códigos 2001 y 2003 están definidos, pero la condición exacta no está en la API. Ver [errores](#/errores).",
+    "Las devoluciones se dan de alta con esta misma operación y el mismo cuerpo. Qué domicilio enviar en cada caso está en [Alta de devoluciones](#/devoluciones)."
   ]
 }

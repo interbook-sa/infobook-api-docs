@@ -21,11 +21,11 @@
     {
       "id": "processing",
       "title": "Procesamiento del pedido",
-      "note": "La API define estos códigos y puede devolverlos cuando el procesamiento interno rechaza el pedido. El código C# no describe en qué caso de negocio aparece cada uno de 2001, 2002 y 2003: eso lo resuelve Infobook para tu cuenta.",
+      "note": "La API define estos códigos y puede devolverlos cuando el procesamiento interno rechaza el pedido. El código C# no describe la condición exacta de 2001, 2002 y 2003: eso lo resuelve Infobook para tu cuenta.",
       "items": [
         { "code": 999, "name": "TRY_AGAIN_PLEASE", "cause": "En `orders`, el alta no obtuvo `trackingCode`. El texto de `message` en ese caso es `No pudimos procesar su solicitud, por favor intente de nuevo!`. El mismo código se usa como error interno en consultas que lo documentan." },
         { "code": 2001, "name": "INVALID_SERVICECODE", "cause": "Definido para un `serviceCode` no aceptado. La condición exacta no está en el código de la API." },
-        { "code": 2002, "name": "REPEATED_DELIVERYNUMBER", "cause": "Definido para un `deliveryNumber` repetido. La condición exacta no está en el código de la API." },
+        { "code": 2002, "name": "REPEATED_DELIVERYNUMBER", "cause": "Definido para un `deliveryNumber` repetido. Los números de pedido son únicos y no se reutilizan." },
         { "code": 2003, "name": "INVALID_TRANSPORT", "cause": "Definido para un transporte no aceptado. La condición exacta no está en el código de la API." },
         { "code": 3001, "name": "NO_ORDER", "cause": "`expressOrders` terminó sin `id` y sin otro mensaje: el pedido no quedó generado." },
         { "code": 3003, "name": "MISSING_DELIVERYNUMBER_OR_ID", "cause": "`ConsignmentDetails` no recibió `deliveryNumber` ni `id`. En esa operación el texto viaja en `mensaje`, no en `messages`." }

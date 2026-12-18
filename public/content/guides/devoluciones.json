@@ -1,0 +1,68 @@
+{
+  "id": "devoluciones",
+  "title": "Alta de devoluciones",
+  "nav": "Alta de devoluciones",
+  "summary": "Cómo dar de alta una devolución con la misma operación que un pedido y qué domicilio enviar en cada caso.",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Una devolución no tiene una operación propia. Se envía con la misma estructura que un pedido, a [expressOrders](#/express-orders) o a [orders](#/orders), y valen las mismas reglas, incluido el `deliveryNumber` único. Lo que cambia es qué domicilio informás."
+    },
+    {
+      "type": "h2",
+      "text": "Qué domicilio enviar"
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Caso",
+        "Enviá",
+        "Omití"
+      ],
+      "rows": [
+        [
+          "Devolución habitual",
+          "`originAddress`: dónde se retira la mercadería.",
+          "`destinationAddress`"
+        ],
+        [
+          "Retiro en una dirección y entrega en otra",
+          "`originAddress`: dónde se retira. `destinationAddress`: dónde se entrega.",
+          "Ninguno de los dos."
+        ]
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Cada domicilio que envíes exige `name`, `street`, `city` y `state`. Para no informar `destinationAddress`, omití el campo: un objeto vacío se rechaza con el código 1006."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "La API no controla esta combinación",
+      "text": "Si a una devolución le falta `originAddress`, la validación no la rechaza. Comprobá los domicilios antes de enviarla."
+    },
+    {
+      "type": "h2",
+      "text": "Ejemplos"
+    },
+    {
+      "type": "code",
+      "lang": "json",
+      "title": "Devolución habitual",
+      "code": "[\n  {\n    \"serviceCode\": \"{{serviceCode}}\",\n    \"deliveryNumber\": \"DEV-DEMO-0001\",\n    \"dispatchDate\": \"2026-11-27T00:00:00\",\n    \"originAddress\": {\n      \"name\": \"Cliente Demo\",\n      \"street\": \"Calle Ejemplo\",\n      \"number\": 1234,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"details\": [\n      {\n        \"code\": \"SKU-001\",\n        \"description\": \"Producto ejemplo\",\n        \"qty\": 1\n      }\n    ]\n  }\n]"
+    },
+    {
+      "type": "code",
+      "lang": "json",
+      "title": "Retiro y entrega en direcciones distintas",
+      "code": "[\n  {\n    \"serviceCode\": \"{{serviceCode}}\",\n    \"deliveryNumber\": \"DEV-DEMO-0002\",\n    \"dispatchDate\": \"2026-11-27T00:00:00\",\n    \"originAddress\": {\n      \"name\": \"Cliente Demo\",\n      \"street\": \"Calle Ejemplo\",\n      \"number\": 1234,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"destinationAddress\": {\n      \"name\": \"Destino Demo\",\n      \"street\": \"Avenida Ejemplo\",\n      \"number\": 567,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"details\": [\n      {\n        \"code\": \"SKU-001\",\n        \"description\": \"Producto ejemplo\",\n        \"qty\": 1\n      }\n    ]\n  }\n]"
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "A confirmar",
+      "text": "El cuerpo no tiene un campo que marque la operación como devolución. Confirmá con Interbook qué `serviceCode` corresponde usar, sobre todo cuando enviás los dos domicilios."
+    }
+  ]
+}

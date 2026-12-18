@@ -128,7 +128,7 @@
     { "situation": "`codigoTracking` ausente o vacío", "http": "200", "body": "No hay validación. El valor se envía al procedimiento." }
   ],
   "considerations": [
-    "No hay un endpoint de estado actual separado del historial.",
+    "Esta operación devuelve el historial, no el estado actual. El `status` del pedido está en [Consultar pedidos](#/get-orders).",
     "No hay hitos obligatorios definidos en la API. Los eventos que el sistema puede registrar están en [Eventos del pedido](#/eventos-pedido), y un pedido no pasa por todos.",
     "La URL de seguimiento del transportista no la arma esta operación. `linkTracking` aparece en [etiquetas](#/get-label)."
   ]

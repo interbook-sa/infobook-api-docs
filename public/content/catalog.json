@@ -23,6 +23,7 @@
       "items": [
         { "type": "endpoint", "id": "express-orders" },
         { "type": "endpoint", "id": "orders" },
+        { "type": "guide", "id": "devoluciones" },
         { "type": "endpoint", "id": "cancel-order" },
         { "type": "endpoint", "id": "get-orders" }
       ]

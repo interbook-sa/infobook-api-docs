@@ -6,13 +6,17 @@
   "blocks": [
     {
       "type": "p",
-      "text": "Estos son los eventos de pedido que el sistema marca para informar a terceros. Sirven para interpretar el historial de [Consultar tracking](#/track)."
+      "text": "Estos son los eventos de pedido que el sistema marca para informar a terceros. Sirven para interpretar el historial de [Consultar tracking](#/track). Los estados son otro dato: ver el final de esta página."
     },
     {
       "type": "callout",
       "tone": "warning",
       "title": "A confirmar",
       "text": "La API no declara qué texto llega en `Evento` ni si `idEvento` es el id de esta tabla: los dos salen del procesamiento. El nombre externo es el que está pensado para terceros. Confirmá con Interbook antes de mapear por texto o por id."
+    },
+    {
+      "type": "p",
+      "text": "[Consultar pedidos](#/get-orders) también devuelve eventos, en `events`. En el ejemplo de esa página, `eventName` coincide con la columna Evento, y aparece uno que no está en esta lista: `Bloqueo por COT`. Tu integración tiene que tolerar eventos no listados."
     },
     {
       "type": "callout",
@@ -153,6 +157,20 @@
         ["1468", "Generacion de Orden de Servicio", "—", "—"],
         ["2225", "Pedido Controlado", "El pedido fue controlado para salida.", "—"]
       ]
+    },
+    {
+      "type": "h2",
+      "text": "Estados del pedido"
+    },
+    {
+      "type": "p",
+      "text": "Un evento es algo que le pasó al pedido; el estado es su situación actual. El estado llega en `status` de [Consultar pedidos](#/get-orders). El `status` de [ConsignmentDetails](#/consignment-details) es el del comprobante, no el del pedido."
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "Listado pendiente de confirmación",
+      "text": "Falta confirmar qué estados se van a documentar. Por ahora, el único valor que muestra esta documentación es `PENDIENTE_REMITO`, en el ejemplo de [Consultar pedidos](#/get-orders). No lo tomes como una lista completa ni deduzcas el estado a partir de un evento."
     }
   ]
 }
