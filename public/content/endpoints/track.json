@@ -9,7 +9,7 @@
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (track)",
   "purpose": [
     "Busca el historial con `codigoTracking` y el usuario del token. Ejecuta `USP_SEL_C_PEDIDOS_EVENTOSLOG_X_COD_TRACKING` y devuelve el resultado sin renombrar columnas.",
-    "`codigoTracking` es el `trackingCode` que devolvió el alta. El número de tu pedido, el id de un canal de venta o el `id` interno no se envían en esta consulta."
+    "`codigoTracking` es el `trackingCode` que devolvió el alta. No uses el id de un canal de venta ni el `id` interno. En las pruebas la consulta también respondió con el `deliveryNumber`, pero la API no lo define: usá el `trackingCode`."
   ],
   "notes": [
     {
@@ -20,7 +20,7 @@
     {
       "tone": "danger",
       "title": "Sin filas",
-      "text": "Un código que no se encuentra puede llegar con `Error` en `'codigoTracking' value Not Found!` o con `Error` vacío. En los dos casos `resultado` viene vacío y el HTTP es 200. La respuesta no distingue un código inexistente de uno de otro usuario."
+      "text": "Un código que no se encuentra puede llegar con `Error` en `'codigoTracking' value Not Found!` o con `Error` vacío. También puede traer otro texto si falla la consulta. En todos los casos `resultado` viene vacío y el HTTP es 200: guiate por `resultado`, no por el texto de `Error`. La respuesta no distingue un código inexistente de uno de otro usuario."
     }
   ],
   "headers": [
@@ -28,7 +28,7 @@
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
-    { "name": "codigoTracking", "in": "body", "type": "string", "required": "yes", "description": "El `trackingCode` del alta. El nombre del campo es `codigoTracking`. El método no valida que venga ni que sea distinto de vacío." }
+    { "name": "codigoTracking", "in": "body", "type": "string", "required": "yes", "description": "El `trackingCode` del alta. El nombre del campo es `codigoTracking`. El método no valida que venga ni que sea distinto de vacío: comprobalo antes de llamar." }
   ],
   "groups": [
     {
@@ -41,20 +41,20 @@
         { "name": "Comprobante", "in": "response", "type": "string", "required": "no", "description": "Comprobante." },
         { "name": "PedidoInterbook", "in": "response", "type": "number", "required": "no", "description": "Pedido Interbook." },
         { "name": "Evento", "in": "response", "type": "string", "required": "no", "description": "Nombre del evento, como figura en la columna Evento de [Eventos del pedido](#/eventos-pedido). No es el nombre externo." },
-        { "name": "Fecha", "in": "response", "type": "string", "required": "no", "description": "Fecha del evento. El formato lo define el procesamiento." },
-        { "name": "Observaciones", "in": "response", "type": "string", "required": "no", "description": "Observaciones. Puede venir vacía." },
+        { "name": "Fecha", "in": "response", "type": "string", "required": "no", "description": "Fecha del evento, con hora y sin zona horaria. Puede traer milisegundos." },
+        { "name": "Observaciones", "in": "response", "type": "string", "required": "no", "description": "Observaciones. Puede venir vacía o null." },
         { "name": "Destino", "in": "response", "type": "number", "required": "no", "description": "Destino." },
-        { "name": "peso", "in": "response", "type": "number", "required": "no", "description": "Peso." },
-        { "name": "bultos", "in": "response", "type": "number", "required": "no", "description": "Bultos." },
-        { "name": "valorDeclarado", "in": "response", "type": "number", "required": "no", "description": "Valor declarado." },
+        { "name": "peso", "in": "response", "type": "number", "required": "no", "description": "Peso. Puede venir null." },
+        { "name": "bultos", "in": "response", "type": "number", "required": "no", "description": "Bultos. Puede venir null." },
+        { "name": "valorDeclarado", "in": "response", "type": "number", "required": "no", "description": "Valor declarado. Puede venir null." },
         { "name": "M3", "in": "response", "type": "number", "required": "no", "description": "Volumen. Puede venir null." },
         { "name": "fechaDespacho", "in": "response", "type": "string", "required": "no", "description": "Fecha de despacho. Puede venir null." },
         { "name": "fechaProbableEntrega", "in": "response", "type": "string", "required": "no", "description": "Fecha probable de entrega. Puede venir null." },
         { "name": "transporte", "in": "response", "type": "string", "required": "no", "description": "Transporte." },
         { "name": "codTransporte", "in": "response", "type": "string", "required": "no", "description": "Código de transporte." },
-        { "name": "codTransporteTracking", "in": "response", "type": "string", "required": "no", "description": "Tracking del transportista." },
+        { "name": "codTransporteTracking", "in": "response", "type": "string", "required": "no", "description": "Tracking del transportista. Puede venir null." },
         { "name": "codPedido", "in": "response", "type": "string", "required": "no", "description": "Código de pedido." },
-        { "name": "HojadeRuta", "in": "response", "type": "string", "required": "no", "description": "Hoja de ruta. Puede venir null." },
+        { "name": "HojadeRuta", "in": "response", "type": "number", "required": "no", "description": "Hoja de ruta. Puede venir null." },
         { "name": "PesoAforado", "in": "response", "type": "number", "required": "no", "description": "Peso aforado. Puede venir null." }
       ]
     }
@@ -129,8 +129,8 @@
     { "situation": "Sin eventos para ese código y ese usuario", "http": "200", "body": "`resultado` vacío y `Error` vacío." },
     { "situation": "El procedimiento no encuentra el código", "http": "200", "body": "`Error = 'codigoTracking' value Not Found!` y `resultado` vacío." },
     { "situation": "Falla de la consulta", "http": "200", "body": "`Error` trae el mensaje de la excepción y `resultado` queda vacío." },
-    { "situation": "Body nulo, sin JSON", "http": "500", "body": "El método lee `codigoTracking` sin comprobar el objeto." },
-    { "situation": "`codigoTracking` ausente o vacío", "http": "200", "body": "No hay validación. El valor se envía al procedimiento." }
+    { "situation": "Body nulo, sin JSON", "http": "500", "body": "`Message = Error.` El método lee `codigoTracking` sin comprobar el objeto." },
+    { "situation": "`codigoTracking` ausente o vacío", "http": "200", "body": "No hay validación. En las pruebas devolvió eventos de un pedido sin código, no un error." }
   ],
   "considerations": [
     "Esta operación devuelve el historial, no el estado actual. El `status` del pedido está en [Consultar pedidos](#/get-orders).",

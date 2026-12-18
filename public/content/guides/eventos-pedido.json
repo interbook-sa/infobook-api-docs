@@ -184,7 +184,7 @@
       "type": "callout",
       "tone": "warning",
       "title": "Listado pendiente de confirmación",
-      "text": "Falta confirmar qué estados se van a documentar. Por ahora, los valores observados en respuestas de [Consultar pedidos](#/get-orders) son `PENDIENTE_REMITO` y `ENVIADO_PROCESAR_IB`, sin una definición confirmada de cada uno. No los tomes como una lista completa ni deduzcas el estado a partir de un evento."
+      "text": "Falta confirmar qué estados se van a documentar. Por ahora, los valores observados en respuestas de [Consultar pedidos](#/get-orders) son `PENDIENTE_REMITO`, `ENVIADO_PROCESAR_IB`, `PROCESADO`, `EN_RECORRIDO`, `ENTREGADO_PENDIENTE_RENDIR`, `PASADO_DEVOLUCION` y `SINIESTRADO`, sin una definición confirmada de cada uno. No los tomes como una lista completa ni deduzcas el estado a partir de un evento."
     }
   ]
 }

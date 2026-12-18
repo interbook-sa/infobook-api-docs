@@ -41,6 +41,10 @@
       "body": { "resultado": 0, "mensaje": "" }
     },
     {
+      "title": "HTTP 200 — el pedido no existe",
+      "body": { "resultado": 1, "mensaje": "El pedido indicado no existe" }
+    },
+    {
       "title": "HTTP 200 — no anulado, sin detalle",
       "body": { "resultado": 1, "mensaje": "" }
     },
@@ -52,7 +56,7 @@
   "errors": [
     { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
     { "situation": "Body nulo", "http": "200", "body": "`mensaje = Parameter deliveryNumber required!` y `resultado` queda en 1." },
-    { "situation": "El procesamiento rechaza la anulación", "http": "200", "body": "`resultado = 1` y el motivo en `mensaje`. El texto lo define el procesamiento." },
+    { "situation": "El procesamiento rechaza la anulación", "http": "200", "body": "`resultado = 1` y el motivo en `mensaje`. El texto lo define el procesamiento: para un pedido inexistente es `El pedido indicado no existe`." },
     { "situation": "El procesamiento no devuelve una respuesta", "http": "200", "body": "`resultado = 1` y `mensaje` vacío, que son los valores por defecto." },
     { "situation": "Excepción", "http": "200", "body": "`mensaje = Por favor intente de nuevo mas tarde.` `resultado` queda en 1." }
   ],

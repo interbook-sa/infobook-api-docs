@@ -79,7 +79,8 @@
     { "situation": "Sin usuario y sin `q`", "http": "200", "body": "Un elemento con `status = Unauthorized User`. El resto de los campos queda en su default, incluido `links: []`." },
     { "situation": "El procesamiento no devuelve filas", "http": "200", "body": "`status = Orden inexistente o no generada!` y no procesa los pedidos siguientes." },
     { "situation": "Excepción", "http": "200", "body": "`status = Por favor intente de nuevo mas tarde.`" },
-    { "situation": "Body nulo", "http": "204", "body": "La acción devuelve null y el host responde sin cuerpo." }
+    { "situation": "Body nulo, con token", "http": "200", "body": "`null`" },
+    { "situation": "Array vacío", "http": "200", "body": "`[]`" }
   ],
   "considerations": [
     "Cuando hay filas, `link`, `type`, `contentType`, `id`, `status` y `linkTracking` salen de esas columnas. `links` queda `[]` y `base64` queda null: esta operación no los completa.",

@@ -14,6 +14,11 @@
   "notes": [
     {
       "tone": "warning",
+      "title": "Pendiente de validación",
+      "text": "Esta operación no está publicada en UAT: la ruta responde HTTP 404. Los ejemplos salen del código de la API y no se comprobaron contra una respuesta real. Confirmá con Interbook en qué ambiente está disponible."
+    },
+    {
+      "tone": "warning",
       "title": "Ids de catálogo",
       "text": "Esta operación no lista clientes, tipos, rubros, subrubros, rotación, tipos de código ni países. Esos ids tienen que existir para el usuario. Si la plantilla de alta trae la lista, un id ausente responde HTTP 400. Si la plantilla no trae esa lista, esta validación no lo controla y el guardado puede rechazarlo después."
     },

@@ -9,7 +9,7 @@
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (getShippingCost) y Models/Logistic.cs",
   "purpose": [
     "Para que la cotización use los datos de tu cuenta, enviá el token o, si no tenés usuario, la `apiKey` que te entregó Interbook. La API no rechaza una llamada sin ninguno de los dos: la procesa sin identificarte.",
-    "La cotización propiamente dicha no la arma esta API. Si el procesamiento devuelve una fila, `response` es el JSON de su columna `response`. Si no hay filas, `response` queda `[]`."
+    "La cotización propiamente dicha no la arma esta API. Si el procesamiento devuelve una fila, `response` es el JSON de su columna `response`. Si esa columna viene vacía, como cuando no hay tarifa para el código postal, `response` es `null`. Si la consulta no devuelve filas o falla en la base, queda `[]`."
   ],
   "notes": [
     {
@@ -28,7 +28,7 @@
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
-    { "name": "zipCode", "in": "body", "type": "string", "required": "recommended", "description": "Código postal de destino, de 4 dígitos. Es el dato base de la cotización, aunque la API no lo valida." },
+    { "name": "zipCode", "in": "body", "type": "string", "required": "recommended", "description": "Código postal de destino, de 4 dígitos. Es el dato base de la cotización, aunque la API no lo valida: si falta, `response` es `{ \"total\": 0 }`, sin `rates`." },
     { "name": "gr", "in": "body", "type": "integer", "required": "no", "description": "Peso total en gramos." },
     { "name": "boxes", "in": "body", "type": "integer", "required": "no", "description": "Cantidad de bultos." },
     { "name": "m3", "in": "body", "type": "integer", "required": "no", "description": "Volumen, como entero. La unidad no está definida en la API." },
@@ -82,9 +82,9 @@
       }
     },
     {
-      "title": "HTTP 200 — sin cotización",
+      "title": "HTTP 200 — sin tarifa",
       "body": {
-        "response": [],
+        "response": null,
         "messages": null,
         "filters": {
           "zipCode": "1414",
@@ -121,12 +121,14 @@
     }
   ],
   "errors": [
-    { "situation": "Sin tarifa para los datos enviados", "http": "200", "body": "`response = []` y `messages = null`." },
+    { "situation": "Sin tarifa para los datos enviados", "http": "200", "body": "`response = null` y `messages = null`. Si el procesamiento no devuelve filas, `response = []`." },
+    { "situation": "Falta `zipCode`", "http": "200", "body": "`response = { \"total\": 0 }` y `messages = null`." },
     { "situation": "Excepción al cotizar", "http": "200", "body": "`messages.code = 999` y `message = TRY_AGAIN_PLEASE`." },
-    { "situation": "Body nulo", "http": "200", "body": "Se usa un objeto con los defaults (`pais = AR`) y se procesa igual." },
+    { "situation": "Body nulo", "http": "200", "body": "Se usa un objeto con los defaults (`pais = AR`) y se procesa igual. Responde como si faltara `zipCode`." },
     { "situation": "Token ausente o inválido", "http": "200", "body": "No responde 401. La cotización sigue sin usuario." }
   ],
   "considerations": [
+    "Antes de leer `response.rates`, comprobá que exista. Sin tarifa, `response` puede ser `null`, `[]` o un objeto sin `rates`.",
     "La API no valida los campos. Un campo omitido simplemente no aporta ese dato, salvo `pais`, que cae en `AR`.",
     "Esta operación no devuelve el `serviceCode` que después exige el alta.",
     "En la cotización observada, `typeShippingCost` volvió como `\"0\"` y `apiKey` como cadena vacía. `response.rates` trae nombre, código, precios, tipo `ship`, fecha máxima y `reference`."

@@ -9,7 +9,7 @@
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (getStock) y Models/Orders.cs (RequestGetStock)",
   "purpose": [
     "Si el Bearer identifica un usuario, la consulta sale a su nombre. Si no hay usuario y la ruta trae un segmento `k`, la API intenta resolver el usuario con esa clave. Sin usuario, no hay 401: responde éxito con `response` vacío.",
-    "El detalle de cada artículo no lo arma la API. Es el JSON de la columna `jsonArray` de la primera fila. Si no hay filas, `response` queda `[]`."
+    "El detalle de cada artículo no lo arma la API. Es el JSON de la columna `jsonArray` de la primera fila. Si ningún artículo coincide, `response` es `null`. Queda en `[]` si no hay usuario, si la consulta no devuelve filas o si falla en la base."
   ],
   "notes": [
     {
@@ -32,14 +32,14 @@
     { "name": "dateFrom", "in": "body", "type": "string", "required": "no", "description": "Fecha desde. El formato no está definido en la API." },
     { "name": "dateTo", "in": "body", "type": "string", "required": "no", "description": "Fecha hasta. El formato no está definido en la API." },
     { "name": "code", "in": "body", "type": "string", "required": "no", "description": "Código de artículo (SKU)." },
-    { "name": "page", "in": "body", "type": "integer", "required": "no", "description": "Página. Default `1`." }
+    { "name": "page", "in": "body", "type": "integer", "required": "no", "description": "Página. Default `1`. En las pruebas no cambió el resultado: sin `code`, la respuesta trajo todos los artículos de la cuenta tanto en la página `1` como en la `2`. Filtrá por `code` para no recibir el catálogo completo." }
   ],
   "groups": [
     {
       "title": "Campos de cada fila de stock",
       "description": "Cada artículo trae en `stock` sus unidades separadas por calidad, estado, lote y posición. La suma de todas las filas mezcla unidades disponibles con otras que no lo están: separalas por `status`.",
       "parameters": [
-        { "name": "quality", "in": "response", "type": "string", "required": "no", "description": "Calidad. Valores observados: `BUENO` y `USADO`." },
+        { "name": "quality", "in": "response", "type": "string", "required": "no", "description": "Calidad. Valores observados: `BUENO`, `USADO` y `DETERIORADO`." },
         { "name": "status", "in": "response", "type": "string", "required": "no", "description": "Situación de esas unidades. Valores observados: `DISPONIBLE`, `RESERVADO`, `INGRESOS_PENDIENTES`, `CUARENTENA` y `CONSUMIDO`. La API no publica la lista completa." },
         { "name": "lotName", "in": "response", "type": "string", "required": "no", "description": "Lote. Puede no venir." },
         { "name": "qty", "in": "response", "type": "number", "required": "no", "description": "Cantidad de unidades en esa fila." },
@@ -96,7 +96,18 @@
       }
     },
     {
-      "title": "HTTP 200 — sin filas o sin usuario",
+      "title": "HTTP 200 — ningún artículo coincide",
+      "body": {
+        "dateFrom": null,
+        "dateTo": null,
+        "page": 1,
+        "success": true,
+        "message": null,
+        "response": null
+      }
+    },
+    {
+      "title": "HTTP 200 — sin usuario",
       "body": {
         "dateFrom": null,
         "dateTo": null,
@@ -119,6 +130,7 @@
     }
   ],
   "errors": [
+    { "situation": "Ningún artículo coincide", "http": "200", "body": "`success = true`, `response = null`, `message = null`." },
     { "situation": "Sin usuario resoluble", "http": "200", "body": "`success = true`, `response = []`, `message = null`." },
     { "situation": "Excepción", "http": "200", "body": "`success = false` y el mensaje `Hubo un error temporal, vuelva intentarlo por favor!`." },
     { "situation": "Body nulo", "http": "200", "body": "Se usa un objeto con `page = 1`." }
@@ -127,6 +139,7 @@
     "La respuesta no copia `dateFrom`, `dateTo` ni `code` del request. Esos campos de la respuesta quedan en su default (`null`, `null` y `page = 1`) aunque hayas filtrado.",
     "El body completo se reenvía al procesamiento. Mandá solo `dateFrom`, `dateTo`, `code` y `page`.",
     "El cURL de esta página no incluye `k`. Agregá el segmento solo si Interbook te dio esa clave y no vas a usar el token.",
-    "En un artículo encontrado, el procedimiento puede incluir unidades, `presentations` y `stock` por calidad, estado, cantidad y posición. Esos nombres no están declarados en C#."
+    "En un artículo encontrado, el procedimiento puede incluir unidades, `presentations` y `stock` por calidad, estado, cantidad y posición. Esos nombres no están declarados en C#.",
+    "Un dato sin valor no llega en null: la propiedad falta. Se observaron artículos sin `description`, `code`, `presentations` o `stock`. Un artículo sin `stock` no tiene unidades en esa respuesta."
   ]
 }

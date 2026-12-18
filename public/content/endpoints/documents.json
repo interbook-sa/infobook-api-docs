@@ -14,7 +14,7 @@
     {
       "tone": "warning",
       "title": "A confirmar",
-      "text": "Los valores admitidos de `type` y el significado del string `response` los define el procesamiento. No están enumerados en la API."
+      "text": "Los valores admitidos de `type` y el significado del string `response` los define el procesamiento. No están enumerados en la API. Se observaron `NO_ORDER`, cuando el pedido no existe, y `NO_DATA`, cuando el array llega vacío. Falta confirmar qué texto devuelve un envío aceptado."
     }
   ],
   "headers": [
@@ -38,7 +38,7 @@
   ],
   "responses": [
     {
-      "title": "HTTP 200 — campos de cada fila",
+      "title": "HTTP 200 — campos de cada fila, con texto ilustrativo",
       "body": [
         {
           "deliveryNumber": "PED-DEMO-0001",
@@ -47,11 +47,26 @@
           "response": "Texto que devuelve el procesamiento"
         }
       ]
+    },
+    {
+      "title": "HTTP 200 — pedido inexistente",
+      "body": [
+        { "deliveryNumber": "PED-DEMO-0001", "type": null, "document": null, "response": "NO_ORDER" }
+      ]
+    },
+    {
+      "title": "HTTP 200 — array vacío",
+      "body": [
+        { "deliveryNumber": null, "type": null, "document": null, "response": "NO_DATA" }
+      ]
     }
   ],
   "errors": [
     { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
-    { "situation": "Body nulo", "http": "204", "body": "La acción devuelve null." },
+    { "situation": "Body nulo", "http": "200", "body": "`null`" },
+    { "situation": "El pedido no existe", "http": "200", "body": "Un elemento con `response = NO_ORDER`, y `type` y `document` en null." },
+    { "situation": "Array vacío", "http": "200", "body": "Un elemento con `response = NO_DATA` y el resto en null." },
+    { "situation": "La consulta falla en la base", "http": "200", "body": "`[]`, sin ningún mensaje." },
     { "situation": "Excepción", "http": "200", "body": "Un elemento cuyo `response` es `Por favor intente de nuevo mas tarde.`" }
   ],
   "considerations": [

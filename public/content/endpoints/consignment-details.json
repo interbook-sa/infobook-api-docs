@@ -9,7 +9,7 @@
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (ConsignmentDetails) y Models/Orders.cs",
   "purpose": [
     "Busca por `deliveryNumber` o por `id` (el `id` que devolvió `expressOrders`). No busca por `trackingCode`.",
-    "Por cada comprobante, la API arma la cabecera y le agrega `details` con las líneas. `status` es el nombre de estado del comprobante, no un catálogo de estados del pedido."
+    "Por cada comprobante, la API arma la cabecera y le agrega `details` con las líneas. Si el comprobante ocupa varias hojas, `numberConsignmentDetails` es un texto que las enumera, como `Remitos numero: 1234, 1235, 1236`, y `sheet` indica el número de la hoja de cada línea. `status` es el nombre de estado del comprobante, no un catálogo de estados del pedido."
   ],
   "notes": [
     {
@@ -68,7 +68,7 @@
     { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
     { "situation": "Body nulo", "http": "200", "body": "Un elemento con `mensaje = Parameter deliveryNumber Or Id required!`." },
     { "situation": "Sin `deliveryNumber` y sin `id`", "http": "200", "body": "Un elemento con `mensaje = MISSING_DELIVERYNUMBER_OR_ID`." },
-    { "situation": "Sin comprobantes", "http": "200", "body": "`[]`" },
+    { "situation": "Sin comprobantes, pedido inexistente o falla de la consulta en la base", "http": "200", "body": "`[]`. La respuesta no los distingue." },
     { "situation": "Excepción", "http": "200", "body": "Un elemento con `mensaje = Por favor intente de nuevo mas tarde.`" }
   ],
   "considerations": [

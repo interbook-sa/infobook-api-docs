@@ -17,7 +17,7 @@
       ]
     },
     { "type": "p", "text": "Las rutas de esta documentación ya incluyen `/api`. Para usar UAT desde este portal, cambiá la URL base en Datos de ejemplo: se actualizan los cURL y la vista Probar." },
-    { "type": "callout", "tone": "warning", "title": "A confirmar", "text": "Antes de usar UAT, confirmá con Interbook si tu usuario y los `serviceCode` que usás están habilitados ahí, y si tiene la misma versión de la API que producción." },
+    { "type": "callout", "tone": "warning", "title": "A confirmar", "text": "Antes de usar UAT, confirmá con Interbook si tu usuario y los `serviceCode` que usás están habilitados ahí. UAT no tiene la última versión de la API: no publica el [alta de artículos](#/create-article) y responde [ingresos](#/get-ingresos) con el formato anterior." },
     { "type": "callout", "tone": "warning", "title": "Leé el cuerpo, no solo el HTTP", "text": "Un login inválido, un pedido rechazado y varios errores de negocio responden HTTP 200. El resultado está en el JSON. En el [alta de artículo](#/create-article), el creado responde 201 y el rechazo responde 400, 401, 403, 409 o 500." },
     { "type": "h2", "text": "Operaciones" },
     {

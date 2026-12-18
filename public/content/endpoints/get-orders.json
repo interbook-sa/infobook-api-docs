@@ -15,7 +15,7 @@
     {
       "tone": "warning",
       "title": "La API no mapea el pedido",
-      "text": "Si no hay filas, `response` queda `[]`. Si hay una fila, `response` es el JSON de esa columna, sin renombrar campos. El ejemplo con datos es un pedido observado: los nombres salen del procedimiento, no de un modelo C#. El armado comentado en el código (`observations`, `destinationCompanyName` y un detalle aparte) no se ejecuta."
+      "text": "Si ningún pedido coincide, `response` es `null`. Queda en `[]` si la consulta no devuelve filas o falla en la base, y en ese caso `messages` también viene null. Si hay pedidos, `response` es el JSON de esa columna, sin renombrar campos. El ejemplo con datos es un pedido observado: los nombres salen del procedimiento, no de un modelo C#. El armado comentado en el código (`observations`, `destinationCompanyName` y un detalle aparte) no se ejecuta."
     }
   ],
   "headers": [
@@ -24,9 +24,31 @@
   ],
   "parameters": [
     { "name": "deliveryNumber", "in": "body", "type": "string", "required": "no", "description": "Número externo del pedido." },
-    { "name": "dateFrom", "in": "body", "type": "string", "required": "no", "description": "Fecha desde, en ISO 8601: `2026-11-27T00:00:00.000`. La API no valida el formato." },
+    { "name": "dateFrom", "in": "body", "type": "string", "required": "no", "description": "Fecha desde, en ISO 8601: `2026-11-27T00:00:00.000`. La API no valida el formato: en las pruebas, un texto que no es fecha se ignoró y la respuesta fue la misma que sin filtro. Tampoco define sobre qué fecha del pedido filtra: se observaron pedidos con `creationDate` fuera del rango." },
     { "name": "dateTo", "in": "body", "type": "string", "required": "no", "description": "Fecha hasta, con el mismo formato." },
-    { "name": "page", "in": "body", "type": "integer", "required": "no", "description": "Página. Default `1`. Para traer todos los pedidos, avanzá de a una hasta que `response` venga vacío: la respuesta no informa el total ni el tamaño de página." }
+    { "name": "page", "in": "body", "type": "integer", "required": "no", "description": "Página. Default `1`. Para traer todos los pedidos, avanzá de a una hasta que `response` venga `null` o vacío: la respuesta no informa el total ni el tamaño de página. Se observaron 50 pedidos por página." }
+  ],
+  "groups": [
+    {
+      "title": "Campos de cada pedido que pueden no venir",
+      "description": "Un dato sin valor no llega en null: la propiedad falta. Además de estos campos, pueden faltar `urgent`, `export`, `legalValue`, `boxes`, `documents`, `delivery_note`, `stock_movements`, y en los domicilios `taxId`, `number`, `state`, `lat`, `lng` y `contacts`, entre otros.",
+      "parameters": [
+        { "name": "dispatchDate", "in": "response", "type": "string", "required": "no", "description": "Fecha de despacho del pedido, con hora y sin zona horaria." },
+        { "name": "notes", "in": "response", "type": "array", "required": "no", "description": "Notas del pedido." },
+        { "name": "notes[].type", "in": "response", "type": "integer", "required": "no", "description": "Tipo de nota. Se observaron `2`, `4`, `5` y `9`." },
+        { "name": "notes[].note", "in": "response", "type": "string", "required": "no", "description": "Texto de la nota." },
+        { "name": "details[].components", "in": "response", "type": "array", "required": "no", "description": "Componentes del artículo. Se observó en algunas líneas." },
+        { "name": "details[].components[].code", "in": "response", "type": "string", "required": "no", "description": "Código del componente." },
+        { "name": "details[].components[].description", "in": "response", "type": "string", "required": "no", "description": "Descripción del componente." },
+        { "name": "details[].components[].qty", "in": "response", "type": "integer", "required": "no", "description": "Cantidad." },
+        { "name": "billing", "in": "response", "type": "object", "required": "no", "description": "Datos de facturación. Se observó en pocos pedidos." },
+        { "name": "billing.doc_type", "in": "response", "type": "string", "required": "no", "description": "Tipo de documento. Se observaron `DNI` y `CUIT`." },
+        { "name": "billing.doc_number", "in": "response", "type": "string", "required": "no", "description": "Número de documento." },
+        { "name": "billing.additional_info", "in": "response", "type": "array", "required": "no", "description": "Datos adicionales, cada uno con `type` y `value` como texto." },
+        { "name": "events[].code", "in": "response", "type": "string", "required": "no", "description": "Código del evento. Puede no venir." },
+        { "name": "events[].eventDescription", "in": "response", "type": "string", "required": "no", "description": "Descripción del evento. Puede no venir o venir vacía." }
+      ]
+    }
   ],
   "request": {
     "deliveryNumber": "PED-DEMO-0001",
@@ -47,6 +69,7 @@
             "blockDelivery": 1,
             "export": 0,
             "pickup": 0,
+            "dispatchDate": "2026-12-15T00:00:00",
             "creationDate": "2026-12-14T11:15:47.017",
             "legalValue": 45990.5,
             "status": "PENDIENTE_REMITO",
@@ -88,11 +111,13 @@
                 "street": "Avenida Ejemplo",
                 "number": "100",
                 "floor": "0",
+                "appartment": "",
                 "zip4": "1282",
                 "lat": -34.6396,
                 "lng": -58.3892,
                 "city": "Ciudad Ejemplo",
-                "state": "Provincia Ejemplo"
+                "state": "Provincia Ejemplo",
+                "info": ""
               }
             },
             "details": [
@@ -114,6 +139,9 @@
                   { "code": "100000100002" }
                 ]
               }
+            ],
+            "notes": [
+              { "type": 2, "note": "Observación de ejemplo" }
             ],
             "documents": [
               { "type": "OTRO", "document": "PED-DEMO-0001" },
@@ -189,9 +217,9 @@
       }
     },
     {
-      "title": "HTTP 200 — sin filas o response vacío",
+      "title": "HTTP 200 — ningún pedido coincide",
       "body": {
-        "response": [],
+        "response": null,
         "messages": null,
         "filters": {
           "deliveryNumber": "PED-DEMO-0001",
@@ -217,12 +245,13 @@
   ],
   "errors": [
     { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
+    { "situation": "Ningún pedido coincide", "http": "200", "body": "`response = null` y `messages = null`." },
     { "situation": "Body nulo", "http": "200", "body": "Se reemplaza por un objeto con `page = 1` y el resto null. No es un error HTTP." },
     { "situation": "Excepción", "http": "200", "body": "`messages.code = 999` y `message = TRY_AGAIN_PLEASE`." }
   ],
   "considerations": [
     "`filters` repite el body ya ligado, incluidos los null.",
-    "En un pedido encontrado, el procedimiento puede incluir `status`, domicilio, transporte, `details`, `boxes`, `documents`, `delivery_note`, `stock_movements` y `events`. Esos nombres no están declarados en C#. `boxes`, `documents` y `delivery_note` se observaron también en null.",
+    "En un pedido encontrado, el procedimiento puede incluir `status`, domicilio, transporte, `details`, `boxes`, `documents`, `delivery_note`, `stock_movements` y `events`. Esos nombres no están declarados en C#. `boxes`, `documents` y `delivery_note` pueden faltar o venir en null.",
     "`delivery_note` trae los remitos del pedido, cada uno con `type`, `serie`, `number`, `date` e `items`. En `documents`, los remitos aparecen con tipo `REMITO` o `REMITO_IMPRESO`.",
     "`status` es el estado del pedido. La API no publica la lista de valores posibles. Los observados están en [Eventos del pedido](#/eventos-pedido).",
     "Los nombres y tipos no siempre son los del alta: acá el domicilio trae `taxIdType`, los contactos traen `type` como texto (`EMAIL`, `TELEFONO`) y los indicadores vienen en `0` o `1`.",

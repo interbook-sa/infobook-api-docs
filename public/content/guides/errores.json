@@ -12,11 +12,12 @@
         ["200", "Respuesta normal y también login inválido, pedido rechazado, tracking sin filas y varios errores internos controlados."],
         ["401", "Falta el token, no es un JWT válido o está vencido, en las operaciones que exigen Bearer. El cuerpo va vacío y la razón es `Unauthorized`."],
         ["400", "El [webhook](#/webhook-data) recibió un body vacío, o el [alta de artículo](#/create-article) rechazó los datos."],
-        ["204", "`Documents` o `Getlabel` cuando el body de la acción es null."],
         ["500", "El body llega vacío en `login` y en `track`. Es una excepción no controlada, no un error de negocio."],
         ["404 / 405", "Ruta inexistente o método distinto de POST. Lo responde el framework, no una regla de Infobook."]
       ]
     },
+    { "type": "callout", "tone": "warning", "title": "Un body mal formado no da HTTP 400", "text": "Salvo en el alta de artículo y el webhook, un JSON mal formado no se rechaza por el formato: la operación sigue como si el body, o los campos que no pudo leer, no hubieran llegado. Un valor de otro tipo se descarta sin avisar y queda el valor por defecto. Validá el body antes de enviarlo." },
+    { "type": "callout", "tone": "note", "title": "Una consulta sin resultados puede venir en null", "text": "En [pedidos](#/get-orders), [stock](#/get-stock) y [costo de envío](#/shipping-cost), `response` puede ser `null` o `[]` cuando no hay datos. Contemplá los dos. Algunas fallas de la base también llegan como `[]`, sin mensaje de error." },
     { "type": "h2", "text": "`messages`" },
     { "type": "p", "text": "En el alta y en varias consultas, el objeto es `{ \"code\": número, \"message\": texto }`. `code` sale como número; si es `0`, no hay error. `message` suele ser el nombre del enum. Cuando el procesamiento devuelve un texto propio, `message` trae ese texto." },
     { "type": "h3", "text": "Los que valida la API" },

@@ -19,8 +19,8 @@
     },
     {
       "tone": "warning",
-      "title": "La forma de la respuesta cambió",
-      "text": "Una versión anterior devolvía `{ resultado, error }`, con una lista de ingresos y las líneas en `detalle`. La implementación actual devuelve `{ success, message, response }`, con un solo ingreso y las líneas en `details`. Confirmá con Interbook qué versión está activa en tu ambiente."
+      "title": "Pendiente de validación",
+      "text": "Esta página describe la implementación actual, que devuelve `{ success, message, response }` con un solo ingreso y las líneas en `details`. UAT todavía tiene la anterior, que devuelve `{ resultado, error }` con una lista de ingresos y las líneas en `detalle`, así que estos ejemplos no se pudieron comprobar contra la API. Confirmá con Interbook qué versión está activa en tu ambiente."
     },
     {
       "tone": "warning",

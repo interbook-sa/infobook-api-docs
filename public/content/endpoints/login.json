@@ -43,7 +43,7 @@
   ],
   "errors": [
     { "situation": "Usuario inexistente o contraseña incorrecta", "http": "200", "body": "String JSON `Wrong username/password.`" },
-    { "situation": "Body vacío o JSON ausente", "http": "500", "body": "Error interno. La API lee `remeberme` sin comprobar que el objeto exista." },
+    { "situation": "Body vacío o JSON ausente", "http": "500", "body": "`Message = Error.` La API lee `remeberme` sin comprobar que el objeto exista." },
     { "situation": "Token vencido o inválido en una operación protegida", "http": "401", "body": "Sin cuerpo. Reason `Unauthorized`." }
   ],
   "considerations": [
