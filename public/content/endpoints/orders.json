@@ -15,7 +15,7 @@
     {
       "tone": "note",
       "title": "Mismo cuerpo",
-      "text": "Campos, domicilios, líneas y bultos son los de [Alta sincrónica](#/express-orders). También valen sus reglas: `deliveryNumber` único, líneas sin lote en la operación habitual y los domicilios de una [devolución](#/devoluciones). El ejemplo de esta página es el mismo contrato, recortado."
+      "text": "Campos, domicilios, líneas y bultos son los de [Alta sincrónica](#/express-orders). También valen sus reglas: `deliveryNumber` único, líneas sin lote en la operación habitual y los domicilios de una [devolución](#/devoluciones). El ejemplo de esta página es el mismo contrato, recortado. Hay una diferencia: acá el departamento se envía como `appartment`, con esa grafía, porque esta operación no copia `apartment`."
     }
   ],
   "headers": [

@@ -343,6 +343,10 @@ export function consoleView(page, ctx) {
 function authRow(page, entry) {
   const session = getSession();
   if (page.auth === 'none') {
+    // Solo el login devuelve un token que valga la pena guardar.
+    if (!page.request || !('password' in page.request)) {
+      return '<div class="cx-auth"><p>Esta operación no lleva token.</p></div>';
+    }
     return `<div class="cx-auth">
       <p>Esta operación no lleva token.</p>
       <label class="cx-check"><input type="checkbox" data-cx="capture" ${entry.capture ? 'checked' : ''} />

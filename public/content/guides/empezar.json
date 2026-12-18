@@ -6,7 +6,18 @@
   "blocks": [
     { "type": "h2", "text": "Qué cubre este portal" },
     { "type": "p", "text": "La API de integración genérica vive en `https://apiexterna.interbook.com.ar`. Todas las rutas de esta documentación son relativas a esa base. El intercambio es JSON sobre HTTPS y las operaciones publicadas acá son `POST`, también las consultas." },
-    { "type": "p", "text": "Interbook te entrega un usuario y una contraseña de API. Para dar de alta pedidos también necesitás un `serviceCode`. No hay un ambiente de pruebas declarado en el código: si lo necesitás, pedilo a Interbook." },
+    { "type": "p", "text": "Interbook te entrega un usuario y una contraseña de API. Para dar de alta pedidos también necesitás el `serviceCode` de la operatoria: los códigos están en [Alta sincrónica](#/express-orders). Si vas a probar, pedile además códigos de artículo para hacerlo." },
+    { "type": "h2", "text": "Ambientes" },
+    {
+      "type": "table",
+      "headers": ["Ambiente", "URL base"],
+      "rows": [
+        ["Producción", "`https://apiexterna.interbook.com.ar`"],
+        ["Pruebas (UAT)", "`https://uat.interbook.com.ar:997`"]
+      ]
+    },
+    { "type": "p", "text": "Las rutas de esta documentación ya incluyen `/api`. Para usar UAT desde este portal, cambiá la URL base en Datos de ejemplo: se actualizan los cURL y la vista Probar." },
+    { "type": "callout", "tone": "warning", "title": "A confirmar", "text": "Antes de usar UAT, confirmá con Interbook si tu usuario y los `serviceCode` que usás están habilitados ahí, y si tiene la misma versión de la API que producción." },
     { "type": "callout", "tone": "warning", "title": "Leé el cuerpo, no solo el HTTP", "text": "Un login inválido, un pedido rechazado y varios errores de negocio responden HTTP 200. El resultado está en el JSON. En el [alta de artículo](#/create-article), el creado responde 201 y el rechazo responde 400, 401, 403, 409 o 500." },
     { "type": "h2", "text": "Operaciones" },
     {
@@ -46,6 +57,6 @@
       ]
     },
     { "type": "h2", "text": "Qué no está en este contrato" },
-    { "type": "p", "text": "Este portal documenta la API genérica para que un sistema externo opere su cuenta: artículos, pedidos, tracking, costos, stock, etiquetas, documentos e ingresos. No documenta webhooks de tiendas o transportes, la app de TMS, ni herramientas internas de Interbook. Esos canales tienen contratos propios y no son la forma de integrar un sistema nuevo." }
+    { "type": "p", "text": "Este portal documenta la API genérica para que un sistema externo opere su cuenta: artículos, pedidos, tracking, costos, stock, etiquetas, documentos, ingresos y el envío de datos por webhook. No documenta los webhooks de tiendas o transportes, la app de TMS, ni herramientas internas de Interbook. Esos canales tienen contratos propios y no son la forma de integrar un sistema nuevo." }
   ]
 }

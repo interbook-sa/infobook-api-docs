@@ -16,17 +16,20 @@
       "type": "table",
       "headers": [
         "Caso",
+        "Service code",
         "Enviá",
         "Omití"
       ],
       "rows": [
         [
           "Devolución habitual",
+          "`00037`",
           "`originAddress`: dónde se retira la mercadería.",
-          "`destinationAddress`"
+          "`destinationAddress`. La mercadería vuelve a tu stock en los depósitos de Interbook."
         ],
         [
           "Retiro en una dirección y entrega en otra",
+          "`00036`",
           "`originAddress`: dónde se retira. `destinationAddress`: dónde se entrega.",
           "Ninguno de los dos."
         ]
@@ -44,25 +47,37 @@
     },
     {
       "type": "h2",
+      "text": "Datos del retiro"
+    },
+    {
+      "type": "p",
+      "text": "En `originTransport` podés indicar cómo llega la mercadería: `pickup` en `false` si la retira Interbook, en `true` si la llevan a un depósito. `paymentType` indica quién paga el envío. Los valores están en Transporte, en [Alta sincrónica](#/express-orders)."
+    },
+    {
+      "type": "p",
+      "text": "Para anular un retiro usá [cancelOrder](#/cancel-order) con `deliveryNumberOr` en lugar de `deliveryNumber`."
+    },
+    {
+      "type": "h2",
       "text": "Ejemplos"
     },
     {
       "type": "code",
       "lang": "json",
       "title": "Devolución habitual",
-      "code": "[\n  {\n    \"serviceCode\": \"{{serviceCode}}\",\n    \"deliveryNumber\": \"DEV-DEMO-0001\",\n    \"dispatchDate\": \"2026-11-27T00:00:00\",\n    \"originAddress\": {\n      \"name\": \"Cliente Demo\",\n      \"street\": \"Calle Ejemplo\",\n      \"number\": 1234,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"details\": [\n      {\n        \"code\": \"SKU-001\",\n        \"description\": \"Producto ejemplo\",\n        \"qty\": 1\n      }\n    ]\n  }\n]"
+      "code": "[\n  {\n    \"serviceCode\": \"00037\",\n    \"deliveryNumber\": \"DEV-DEMO-0001\",\n    \"dispatchDate\": \"2026-11-27T00:00:00\",\n    \"originAddress\": {\n      \"name\": \"Cliente Demo\",\n      \"street\": \"Calle Ejemplo\",\n      \"number\": 1234,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"details\": [\n      {\n        \"code\": \"SKU-001\",\n        \"description\": \"Producto ejemplo\",\n        \"qty\": 1\n      }\n    ]\n  }\n]"
     },
     {
       "type": "code",
       "lang": "json",
       "title": "Retiro y entrega en direcciones distintas",
-      "code": "[\n  {\n    \"serviceCode\": \"{{serviceCode}}\",\n    \"deliveryNumber\": \"DEV-DEMO-0002\",\n    \"dispatchDate\": \"2026-11-27T00:00:00\",\n    \"originAddress\": {\n      \"name\": \"Cliente Demo\",\n      \"street\": \"Calle Ejemplo\",\n      \"number\": 1234,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"destinationAddress\": {\n      \"name\": \"Destino Demo\",\n      \"street\": \"Avenida Ejemplo\",\n      \"number\": 567,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"details\": [\n      {\n        \"code\": \"SKU-001\",\n        \"description\": \"Producto ejemplo\",\n        \"qty\": 1\n      }\n    ]\n  }\n]"
+      "code": "[\n  {\n    \"serviceCode\": \"00036\",\n    \"deliveryNumber\": \"DEV-DEMO-0002\",\n    \"dispatchDate\": \"2026-11-27T00:00:00\",\n    \"originAddress\": {\n      \"name\": \"Cliente Demo\",\n      \"street\": \"Calle Ejemplo\",\n      \"number\": 1234,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"destinationAddress\": {\n      \"name\": \"Destino Demo\",\n      \"street\": \"Avenida Ejemplo\",\n      \"number\": 567,\n      \"zip4\": 1414,\n      \"city\": \"Ciudad Ejemplo\",\n      \"state\": \"Provincia Ejemplo\"\n    },\n    \"details\": [\n      {\n        \"code\": \"SKU-001\",\n        \"description\": \"Producto ejemplo\",\n        \"qty\": 1\n      }\n    ]\n  }\n]"
     },
     {
       "type": "callout",
       "tone": "warning",
       "title": "A confirmar",
-      "text": "El cuerpo no tiene un campo que marque la operación como devolución. Confirmá con Interbook qué `serviceCode` corresponde usar, sobre todo cuando enviás los dos domicilios."
+      "text": "El cuerpo no tiene un campo que marque la operación como devolución: la define el `serviceCode`. Los códigos de esta página son los de la orden de retiro y el retiro con envío. Confirmá con Interbook que los tenés habilitados y que son los que corresponden a tus devoluciones."
     }
   ]
 }

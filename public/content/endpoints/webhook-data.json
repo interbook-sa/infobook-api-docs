@@ -1,0 +1,62 @@
+{
+  "id": "webhook-data",
+  "title": "Enviar datos por webhook",
+  "nav": "Enviar datos",
+  "summary": "Recibe un JSON de un sistema externo y lo registra para que Interbook lo procese.",
+  "method": "POST",
+  "path": "/api/Webhook/wh",
+  "auth": "none",
+  "source": "Interbook.Infobook.WebApi.Externa/Controllers/Webhook/WebhookController.cs (WebHook)",
+  "purpose": [
+    "Sirve para que tu sistema le envíe datos a Interbook con un formato acordado entre los dos. Usalo solo si Interbook te entregó el valor de `q`.",
+    "No reemplaza a las demás operaciones: para crear pedidos usá [expressOrders](#/express-orders)."
+  ],
+  "notes": [
+    {
+      "tone": "danger",
+      "title": "HTTP 200 no confirma el registro",
+      "text": "La respuesta no tiene cuerpo y es HTTP 200 aunque falle el guardado. Acordá con Interbook cómo verificar que los datos llegaron."
+    },
+    {
+      "tone": "warning",
+      "title": "A confirmar",
+      "text": "La API guarda el JSON tal como llega y no valida su forma. Qué campos lleva y qué se hace con ellos se define con Interbook para cada integración."
+    }
+  ],
+  "headers": [
+    { "name": "Content-Type", "required": true, "description": "`application/json`." }
+  ],
+  "parameters": [
+    { "name": "q", "in": "query", "type": "string", "required": "recommended", "description": "Valor entregado por Interbook, con la forma `apiKey:<clave>,typeRequest:<tipo>`. La API no rechaza una llamada sin `q`, pero la registra sin ese dato." }
+  ],
+  "request": { "name": "test" },
+  "responses": [
+    { "title": "HTTP 200 — recibido, sin cuerpo", "body": "" },
+    { "title": "HTTP 400 — sin body", "body": { "Message": "Se necesitan parametros" } }
+  ],
+  "errors": [
+    { "situation": "Body recibido", "http": "200", "body": "Sin cuerpo." },
+    { "situation": "Body nulo", "http": "400", "body": "`Message = Se necesitan parametros`." },
+    { "situation": "Falla al guardar", "http": "200", "body": "Sin cuerpo, igual que cuando se guarda bien." }
+  ],
+  "considerations": [
+    "No lleva token. `q` contiene una clave: no la pongas en código que corra en un navegador ni en un repositorio.",
+    "`{ \"name\": \"test\" }` es un cuerpo de prueba, no un contrato.",
+    "El cURL de la derecha no incluye `q`: los ejemplos completos están más abajo. En Probar se carga en Parámetros de query."
+  ],
+  "extraBlocks": [
+    { "type": "h2", "text": "Ejemplos con el parámetro q" },
+    {
+      "type": "code",
+      "lang": "bash",
+      "title": "Bash",
+      "code": "curl -sS -X POST \"{{baseUrl}}/api/Webhook/wh?q=apiKey:TU_API_KEY,typeRequest:TIPO-DEMO\" -H \"Content-Type: application/json\" -d '{\"name\":\"test\"}'"
+    },
+    {
+      "type": "code",
+      "lang": "powershell",
+      "title": "PowerShell",
+      "code": "curl.exe -sS -X POST \"{{baseUrl}}/api/Webhook/wh?q=apiKey:TU_API_KEY,typeRequest:TIPO-DEMO\" -H \"Content-Type: application/json\" -d '{\"name\":\"test\"}'"
+    }
+  ]
+}

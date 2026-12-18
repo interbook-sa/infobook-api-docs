@@ -15,7 +15,7 @@
     {
       "tone": "warning",
       "title": "A confirmar",
-      "text": "Los textos de `status` y `name` salen del procesamiento. La API no publica la lista de estados."
+      "text": "Los textos de `status` y `name` salen del procesamiento. Se observaron `Impreso` y `Remito Cliente`. La API no publica la lista de estados."
     }
   ],
   "headers": [
@@ -35,11 +35,11 @@
           "id": 1500001,
           "deliveryNumber": "PED-DEMO-0001",
           "idConsignmentDetails": 98765,
-          "numberConsignmentDetails": "R-0001-00001234",
+          "numberConsignmentDetails": "1234",
           "qtyOfSheet": 1,
-          "status": "Nombre de estado del comprobante",
-          "name": "Nombre del comprobante",
-          "creationDate": "2026-11-27",
+          "status": "Impreso",
+          "name": "Remito Cliente",
+          "creationDate": "27/11/2026",
           "observations": "",
           "destinationCompanyName": "Cliente Demo",
           "details": [
@@ -48,7 +48,7 @@
               "idConsignmentDetails": 98765,
               "code": "SKU-001",
               "qty": 2,
-              "sheet": 1,
+              "sheet": 1234,
               "line": 1,
               "description": "Producto ejemplo",
               "name": "Nombre de artículo",
@@ -73,7 +73,8 @@
   ],
   "considerations": [
     "Los números del ejemplo (`1500001`, `98765`, el comprobante) son ilustrativos. Los nombres de propiedad son los que la API asigna.",
-    "`creationDate`, `status`, `name`, `observations` y `destinationCompanyName` se convierten a string desde las columnas del procesamiento.",
+    "`creationDate`, `status`, `name`, `observations` y `destinationCompanyName` se convierten a string desde las columnas del procesamiento. `creationDate` se observó con formato de fecha local, no ISO 8601.",
+    "En el detalle, `sheet` se observó con el mismo número que `numberConsignmentDetails`. `line` es el renglón dentro del comprobante.",
     "En el detalle, `code` y `description` se devuelven sin espacios laterales."
   ]
 }

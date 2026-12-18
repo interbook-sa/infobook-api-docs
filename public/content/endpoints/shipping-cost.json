@@ -8,7 +8,7 @@
   "auth": "optional",
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (getShippingCost) y Models/Logistic.cs",
   "purpose": [
-    "El token es opcional. Si enviás un Bearer válido, la API identifica tu usuario. Si no hay token, o no se puede leer, la cotización sigue sin ese dato. Conviene enviar el token.",
+    "Para que la cotización use los datos de tu cuenta, enviá el token o, si no tenés usuario, la `apiKey` que te entregó Interbook. La API no rechaza una llamada sin ninguno de los dos: la procesa sin identificarte.",
     "La cotización propiamente dicha no la arma esta API. Si el procesamiento devuelve una fila, `response` es el JSON de su columna `response`. Si no hay filas, `response` queda `[]`."
   ],
   "notes": [
@@ -28,15 +28,15 @@
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
-    { "name": "zipCode", "in": "body", "type": "string", "required": "recommended", "description": "Código postal de destino. Ejemplo ilustrativo: `1414`." },
-    { "name": "gr", "in": "body", "type": "integer", "required": "recommended", "description": "Peso total en gramos." },
-    { "name": "boxes", "in": "body", "type": "integer", "required": "recommended", "description": "Cantidad de bultos." },
-    { "name": "m3", "in": "body", "type": "integer", "required": "recommended", "description": "Volumen, como entero. La unidad no está definida en la API." },
-    { "name": "value", "in": "body", "type": "number", "required": "recommended", "description": "Valor declarado. Se envía como decimal de dos posiciones." },
+    { "name": "zipCode", "in": "body", "type": "string", "required": "recommended", "description": "Código postal de destino, de 4 dígitos. Es el dato base de la cotización, aunque la API no lo valida." },
+    { "name": "gr", "in": "body", "type": "integer", "required": "no", "description": "Peso total en gramos." },
+    { "name": "boxes", "in": "body", "type": "integer", "required": "no", "description": "Cantidad de bultos." },
+    { "name": "m3", "in": "body", "type": "integer", "required": "no", "description": "Volumen, como entero. La unidad no está definida en la API." },
+    { "name": "value", "in": "body", "type": "number", "required": "no", "description": "Valor declarado. Se envía como decimal de dos posiciones." },
     { "name": "pais", "in": "body", "type": "string", "required": "no", "description": "Código de país. Si se omite, el modelo usa `AR` y ese valor se envía al procesamiento como país." },
     { "name": "data", "in": "body", "type": "string", "required": "no", "description": "Dato adicional libre." },
-    { "name": "typeShippingCost", "in": "body", "type": "string", "required": "no", "description": "Tipo de cotización. Se envía solo si no está vacío. Los valores los define Interbook." },
-    { "name": "apiKey", "in": "body", "type": "string", "required": "no", "description": "Clave entregada por Interbook. Se envía solo si no está vacía. No reemplaza al usuario cuando ya hay un token válido." },
+    { "name": "typeShippingCost", "in": "body", "type": "string", "required": "no", "description": "Tipo de cotización. Solo para usuarios con token. Se envía solo si no está vacío. Los valores los define Interbook." },
+    { "name": "apiKey", "in": "body", "type": "string", "required": "no", "description": "Clave entregada por Interbook, para cotizar sin usuario. Se envía solo si no está vacía. No reemplaza al usuario cuando ya hay un token válido." },
     { "name": "serviceCode", "in": "body", "type": "string", "required": "no", "description": "Está en el modelo y vuelve en `filters`, pero esta operación no lo envía al procesamiento." }
   ],
   "request": {

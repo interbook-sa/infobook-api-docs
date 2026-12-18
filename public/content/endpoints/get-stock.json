@@ -28,11 +28,24 @@
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
-    { "name": "k", "in": "path", "type": "string", "required": "no", "description": "Segmento opcional: `POST /api/wms/GetStock/{k}`. Clave alternativa entregada por Interbook. No la pongas en una URL que quede en logs o en el navegador si podés usar el Bearer." },
+    { "name": "k", "in": "path", "type": "string", "required": "no", "description": "Clave entregada por Interbook, para llamar sin token. Va como segmento, `POST /api/wms/GetStock/{k}`, o como query, `?k=`. No la pongas en una URL que quede en logs o en el navegador si podés usar el Bearer." },
     { "name": "dateFrom", "in": "body", "type": "string", "required": "no", "description": "Fecha desde. El formato no está definido en la API." },
     { "name": "dateTo", "in": "body", "type": "string", "required": "no", "description": "Fecha hasta. El formato no está definido en la API." },
-    { "name": "code", "in": "body", "type": "string", "required": "no", "description": "Código de artículo." },
+    { "name": "code", "in": "body", "type": "string", "required": "no", "description": "Código de artículo (SKU)." },
     { "name": "page", "in": "body", "type": "integer", "required": "no", "description": "Página. Default `1`." }
+  ],
+  "groups": [
+    {
+      "title": "Campos de cada fila de stock",
+      "description": "Cada artículo trae en `stock` sus unidades separadas por calidad, estado, lote y posición. La suma de todas las filas mezcla unidades disponibles con otras que no lo están: separalas por `status`.",
+      "parameters": [
+        { "name": "quality", "in": "response", "type": "string", "required": "no", "description": "Calidad. Valores observados: `BUENO` y `USADO`." },
+        { "name": "status", "in": "response", "type": "string", "required": "no", "description": "Situación de esas unidades. Valores observados: `DISPONIBLE`, `RESERVADO`, `INGRESOS_PENDIENTES`, `CUARENTENA` y `CONSUMIDO`. La API no publica la lista completa." },
+        { "name": "lotName", "in": "response", "type": "string", "required": "no", "description": "Lote. Puede no venir." },
+        { "name": "qty", "in": "response", "type": "number", "required": "no", "description": "Cantidad de unidades en esa fila." },
+        { "name": "position", "in": "response", "type": "string", "required": "no", "description": "Posición en el depósito." }
+      ]
+    }
   ],
   "request": { "dateFrom": null, "dateTo": null, "code": "SKU-001", "page": 1 },
   "responses": [
@@ -75,8 +88,8 @@
               }
             ],
             "stock": [
-              { "quality": "BUENO", "status": "DISPONIBLE", "qty": 80, "position": "A-01-01" },
-              { "quality": "BUENO", "status": "DISPONIBLE", "qty": 19, "position": "B-02-03" }
+              { "quality": "BUENO", "lotName": "LOTE-DEMO", "status": "DISPONIBLE", "qty": 80, "position": "A-01-01" },
+              { "quality": "BUENO", "lotName": "LOTE-DEMO", "status": "RESERVADO", "qty": 19, "position": "B-02-03" }
             ]
           }
         ]

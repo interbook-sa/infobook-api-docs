@@ -34,7 +34,7 @@
     {
       "id": "defined-not-checked",
       "title": "Definidos y no validados por la API",
-      "note": "Estos nombres existen en el enum `ErrorCode`, pero la validación actual del alta no los devuelve. La misma situación aplica a 1022–1028 (transporte), 1030–1031 (detalle), 1033–1036 (bultos) y 3002 (`NO_ROADMAPCODE`). No los trates como campos obligatorios.",
+      "note": "Estos nombres existen en el enum `ErrorCode`, pero la validación actual del alta no los devuelve. La misma situación aplica a 3002 (`NO_ROADMAPCODE`). No los trates como campos obligatorios.",
       "items": [
         { "code": 1003, "name": "MISSING_LEGALVALUE", "cause": "No lo emite la validación del alta." },
         { "code": 1004, "name": "MISSING_DESTINATIONADDRESS", "cause": "El destino puede omitirse. La validación de domicilio quedó desactivada en el código." },
@@ -47,8 +47,21 @@
         { "code": 1017, "name": "MISSING_ORIGINADDRESS_ZIP4", "cause": "No lo emite la validación del alta." },
         { "code": 1020, "name": "MISSING_TRANSPORT", "cause": "No lo emite la validación del alta." },
         { "code": 1021, "name": "MISSING_TRANSPORT_ADDRESS", "cause": "No lo emite la validación del alta." },
+        { "code": 1022, "name": "MISSING_TRANSPORT_ADDRESS_ADDRESSUUID", "cause": "No lo emite la validación del alta." },
+        { "code": 1023, "name": "MISSING_TRANSPORT_ADDRESS_NAME", "cause": "No lo emite la validación del alta." },
+        { "code": 1024, "name": "MISSING_TRANSPORT_ADDRESS_STREET", "cause": "No lo emite la validación del alta." },
+        { "code": 1025, "name": "MISSING_TRANSPORT_ADDRESS_NUMBER", "cause": "No lo emite la validación del alta." },
+        { "code": 1026, "name": "MISSING_TRANSPORT_ADDRESS_ZIP4", "cause": "No lo emite la validación del alta." },
+        { "code": 1027, "name": "MISSING_TRANSPORT_ADDRESS_CITY", "cause": "No lo emite la validación del alta." },
+        { "code": 1028, "name": "MISSING_TRANSPORT_ADDRESS_STATE", "cause": "No lo emite la validación del alta." },
         { "code": 1029, "name": "MISSING_DETAIL", "cause": "No lo emite la validación del alta." },
+        { "code": 1030, "name": "MISSING_DETAIL_CODE", "cause": "No lo emite la validación del alta." },
+        { "code": 1031, "name": "MISSING_DETAIL_QTY", "cause": "No lo emite la validación del alta." },
         { "code": 1032, "name": "MISSING_BOXES", "cause": "No lo emite la validación del alta." },
+        { "code": 1033, "name": "MISSING_BOXES_HEIGHT", "cause": "No lo emite la validación del alta." },
+        { "code": 1034, "name": "MISSING_BOXES_WIDTH", "cause": "No lo emite la validación del alta." },
+        { "code": 1035, "name": "MISSING_BOXES_LENGHT", "cause": "No lo emite la validación del alta." },
+        { "code": 1036, "name": "MISSING_BOXES_CODE", "cause": "No lo emite la validación del alta." },
         { "code": 3009, "name": "UNAUTHORIZED_USER", "cause": "Está definido en el enum. Las operaciones de esta guía no lo devuelven en `messages`." }
       ]
     }

@@ -16,6 +16,7 @@ Documentá la API genérica de integración:
 
 - `POST /api/auth/login/` en `Controllers/Auth/AuthController.cs`
 - Las acciones de `Controllers/wmsController.cs`, clase `wmsController`, que un tercero usa para operar su cuenta.
+- `POST /api/Webhook/wh` en `Controllers/Webhook/WebhookController.cs`. `q` lo entrega Interbook. `Register`, `Notify` y `ClienteTest`, del mismo controlador, no se documentan.
 
 No documentes, aunque el método exista y responda:
 

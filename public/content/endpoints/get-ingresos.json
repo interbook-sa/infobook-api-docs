@@ -2,24 +2,34 @@
   "id": "get-ingresos",
   "title": "Consultar ingresos",
   "nav": "Ingresos",
-  "summary": "Lista ingresos de mercadería del usuario y, para cada uno, su detalle.",
+  "summary": "Devuelve un ingreso de mercadería de tu cuenta con su detalle.",
   "method": "POST",
   "path": "/api/wms/getIngresos",
   "auth": "required",
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (getIngresos) y Models/Orders.cs (GetIngresos)",
   "purpose": [
-    "Sirve a ingresos de mercadería, no al alta de un pedido de venta. Todos los filtros son opcionales. Si el body es nulo, la API usa id 0 y cadenas vacías.",
-    "Cada fila de la cabecera se copia con los nombres de columna que devuelva el procesamiento, y se le agrega `detalle` con las líneas de ese ingreso. Para armar el detalle, la API necesita que la cabecera traiga una columna `id`."
+    "Consulta un ingreso de mercadería a los depósitos de Interbook. No sirve para pedidos de venta: esos están en [Consultar pedidos](#/get-orders).",
+    "Devuelve un solo ingreso. Si los filtros encuentran más de uno, la respuesta trae el primero y no avisa que hay otros. Filtrá por `id` o por `code` siempre que puedas."
   ],
   "notes": [
     {
+      "tone": "danger",
+      "title": "Revisá success",
+      "text": "Un ingreso inexistente y un error interno responden HTTP 200 con `success` en `false` y el motivo en `message`. En los dos casos `response` es un objeto vacío."
+    },
+    {
       "tone": "warning",
-      "title": "Columnas no definidas",
-      "text": "Además de `id` y de `detalle`, los nombres de columna no están en el código de la API. No se documentan campos de negocio que este repositorio no muestra. Pedí un ejemplo real para tu cuenta."
+      "title": "La forma de la respuesta cambió",
+      "text": "Una versión anterior devolvía `{ resultado, error }`, con una lista de ingresos y las líneas en `detalle`. La implementación actual devuelve `{ success, message, response }`, con un solo ingreso y las líneas en `details`. Confirmá con Interbook qué versión está activa en tu ambiente."
+    },
+    {
+      "tone": "warning",
+      "title": "Columnas a confirmar",
+      "text": "La API copia las columnas con el nombre que devuelve el procesamiento. Solo `id` y `details` están fijos en el código. El resto de los nombres del ejemplo sale de una respuesta de la versión anterior."
     }
   ],
   "headers": [
-    { "name": "Authorization", "required": true, "description": "`Bearer <token>`." },
+    { "name": "Authorization", "required": true, "description": "`Bearer <token>`. Es lo que identifica tu cuenta: envialo siempre." },
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
@@ -28,24 +38,56 @@
     { "name": "dateFrom", "in": "body", "type": "string", "required": "no", "description": "Fecha desde. El formato no está definido en la API." },
     { "name": "dateTo", "in": "body", "type": "string", "required": "no", "description": "Fecha hasta. El formato no está definido en la API." }
   ],
-  "request": { "id": null, "code": "", "dateFrom": "", "dateTo": "" },
+  "groups": [
+    {
+      "title": "Campos del ingreso",
+      "description": "Contenido de `response` cuando `success` es `true`.",
+      "parameters": [
+        { "name": "id", "in": "response", "type": "integer", "required": "yes", "description": "Identificador interno del ingreso. Con este valor la API busca las líneas." },
+        { "name": "num_ingreso", "in": "response", "type": "integer", "required": "no", "description": "Número de ingreso. Nombre a confirmar." },
+        { "name": "clave", "in": "response", "type": "string", "required": "no", "description": "Clave del ingreso. Puede venir null. Nombre a confirmar." },
+        { "name": "fecha", "in": "response", "type": "string", "required": "no", "description": "Fecha del ingreso. Nombre a confirmar." },
+        { "name": "transporte", "in": "response", "type": "string", "required": "no", "description": "Transporte. Puede venir null. Nombre a confirmar." },
+        { "name": "details", "in": "response", "type": "Línea[]", "required": "yes", "description": "Líneas del ingreso. En la versión anterior cada una traía `ean`, `codigo`, `lote` y `cantidad`." }
+      ]
+    }
+  ],
+  "request": { "id": 12345, "code": "", "dateFrom": "", "dateTo": "" },
   "responses": [
     {
-      "title": "HTTP 200 — sobre de la respuesta",
-      "body": { "resultado": [], "error": "" }
+      "title": "HTTP 200 — ingreso encontrado",
+      "body": {
+        "success": true,
+        "message": "",
+        "response": {
+          "id": 12345,
+          "num_ingreso": 12345,
+          "clave": null,
+          "fecha": "2026-11-27T10:15:42.38",
+          "transporte": null,
+          "details": [
+            { "ean": "SKU-001", "codigo": "SKU-001", "lote": "LOTE-DEMO", "cantidad": 6000 }
+          ]
+        }
+      }
     },
     {
-      "title": "HTTP 200 — error controlado",
-      "body": { "resultado": [], "error": "Por favor intente de nuevo mas tarde." }
+      "title": "HTTP 200 — sin ingresos",
+      "body": { "success": false, "message": "No se encontraron ingresos con los filtros proporcionados.", "response": {} }
+    },
+    {
+      "title": "HTTP 200 — error interno",
+      "body": { "success": false, "message": "Intente más tarde.", "response": {} }
     }
   ],
   "errors": [
-    { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
-    { "situation": "Body nulo", "http": "200", "body": "Se consulta con id 0 y filtros vacíos. No es un error HTTP." },
-    { "situation": "La cabecera no trae la columna `id`, u otra excepción", "http": "200", "body": "`error = Por favor intente de nuevo mas tarde.` y `resultado` puede haber quedado vacío." }
+    { "situation": "Ningún ingreso coincide con los filtros", "http": "200", "body": "`success = false` y `message = No se encontraron ingresos con los filtros proporcionados.`" },
+    { "situation": "La consulta falla en la base", "http": "200", "body": "El mismo mensaje que cuando no hay ingresos: la respuesta no los distingue." },
+    { "situation": "Otra excepción", "http": "200", "body": "`success = false` y `message = Intente más tarde.`" },
+    { "situation": "Body nulo", "http": "200", "body": "Se consulta con `id` en 0 y filtros vacíos. No es un error HTTP." }
   ],
   "considerations": [
-    "Cuando hay ingresos, cada elemento de `resultado` incluye las columnas de la cabecera más `detalle`, que es un array de líneas. Esos nombres dependen del procesamiento.",
-    "El request usa `id`, `code`, `dateFrom` y `dateTo`. No uses los nombres de los parámetros internos (`num_ingreso`, `clave`, `desde`, `hasta`): esos no son el JSON."
+    "El request usa `id`, `code`, `dateFrom` y `dateTo`. Si enviás `num_ingreso` o `clave`, la API los ignora y consulta sin ese filtro.",
+    "El número de ingreso del ejemplo es ilustrativo."
   ]
 }

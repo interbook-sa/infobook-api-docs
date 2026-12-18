@@ -20,7 +20,7 @@
     {
       "tone": "danger",
       "title": "Sin filas",
-      "text": "`resultado` vacío y `Error` vacío no distingue un código inexistente de un código de otro usuario. Si la consulta falla, `Error` trae el mensaje de la excepción y `resultado` queda vacío. Las dos respuestas son HTTP 200."
+      "text": "Un código que no se encuentra puede llegar con `Error` en `'codigoTracking' value Not Found!` o con `Error` vacío. En los dos casos `resultado` viene vacío y el HTTP es 200. La respuesta no distingue un código inexistente de uno de otro usuario."
     }
   ],
   "headers": [
@@ -35,12 +35,12 @@
       "title": "Campos de cada fila de resultado, si la columna viene",
       "description": "Nombres originales del procedimiento. El ejemplo de la derecha usa valores ilustrativos.",
       "parameters": [
-        { "name": "Orden", "in": "response", "type": "number", "required": "no", "description": "Orden del evento." },
+        { "name": "Orden", "in": "response", "type": "number", "required": "no", "description": "Posición en el historial. En el historial observado, `1` es el evento más reciente." },
         { "name": "ClaveBuscada", "in": "response", "type": "string", "required": "no", "description": "Clave consultada. Coincide con `codigoTracking`." },
-        { "name": "idEvento", "in": "response", "type": "number", "required": "no", "description": "Identificador del evento. No está confirmado que coincida con el id de [Eventos del pedido](#/eventos-pedido)." },
+        { "name": "idEvento", "in": "response", "type": "number", "required": "no", "description": "Identificador del evento. Es el id de las tablas de [Eventos del pedido](#/eventos-pedido)." },
         { "name": "Comprobante", "in": "response", "type": "string", "required": "no", "description": "Comprobante." },
         { "name": "PedidoInterbook", "in": "response", "type": "number", "required": "no", "description": "Pedido Interbook." },
-        { "name": "Evento", "in": "response", "type": "string", "required": "no", "description": "Texto del evento. Los eventos posibles están en [Eventos del pedido](#/eventos-pedido). La API no fija si acá llega el nombre del evento o su nombre externo." },
+        { "name": "Evento", "in": "response", "type": "string", "required": "no", "description": "Nombre del evento, como figura en la columna Evento de [Eventos del pedido](#/eventos-pedido). No es el nombre externo." },
         { "name": "Fecha", "in": "response", "type": "string", "required": "no", "description": "Fecha del evento. El formato lo define el procesamiento." },
         { "name": "Observaciones", "in": "response", "type": "string", "required": "no", "description": "Observaciones. Puede venir vacía." },
         { "name": "Destino", "in": "response", "type": "number", "required": "no", "description": "Destino." },
@@ -68,11 +68,11 @@
           {
             "Orden": 1,
             "ClaveBuscada": "ABC123456789",
-            "idEvento": 1001,
+            "idEvento": 225,
             "Comprobante": "PED-DEMO-0001",
             "PedidoInterbook": 1002458,
-            "Evento": "Pedido generado",
-            "Fecha": "2026-12-02T11:30:00",
+            "Evento": "Pedido Empaquetado.",
+            "Fecha": "2026-12-03T09:15:00",
             "Observaciones": "",
             "Destino": 100001,
             "peso": 10.0,
@@ -91,10 +91,10 @@
           {
             "Orden": 2,
             "ClaveBuscada": "ABC123456789",
-            "idEvento": 1002,
+            "idEvento": 1420,
             "Comprobante": "PED-DEMO-0001",
             "PedidoInterbook": 1002458,
-            "Evento": "En preparación",
+            "Evento": "Pedido Generado",
             "Fecha": "2026-12-02T11:30:00",
             "Observaciones": "",
             "Destino": 100001,
@@ -116,6 +116,10 @@
       }
     },
     {
+      "title": "HTTP 200 — código no encontrado",
+      "body": { "resultado": [], "Error": "'codigoTracking' value Not Found!" }
+    },
+    {
       "title": "HTTP 200 — sin filas",
       "body": { "resultado": [], "Error": "" }
     }
@@ -123,6 +127,7 @@
   "errors": [
     { "situation": "Token ausente, inválido o vencido", "http": "401", "body": "Sin cuerpo." },
     { "situation": "Sin eventos para ese código y ese usuario", "http": "200", "body": "`resultado` vacío y `Error` vacío." },
+    { "situation": "El procedimiento no encuentra el código", "http": "200", "body": "`Error = 'codigoTracking' value Not Found!` y `resultado` vacío." },
     { "situation": "Falla de la consulta", "http": "200", "body": "`Error` trae el mensaje de la excepción y `resultado` queda vacío." },
     { "situation": "Body nulo, sin JSON", "http": "500", "body": "El método lee `codigoTracking` sin comprobar el objeto." },
     { "situation": "`codigoTracking` ausente o vacío", "http": "200", "body": "No hay validación. El valor se envía al procedimiento." }

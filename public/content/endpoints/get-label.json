@@ -8,14 +8,20 @@
   "auth": "optional",
   "source": "Interbook.Infobook.WebApi.Externa/Controllers/wmsController.cs (Getlabel)",
   "purpose": [
-    "El body es un array de `{ deliveryNumber }`. Con un Bearer válido, la API consulta la etiqueta de ese usuario. Sin usuario, acepta un segmento de ruta `q` como clave interna.",
+    "El body es un array de `{ deliveryNumber }`. Con un Bearer válido, la API consulta la etiqueta de ese usuario. Sin usuario, acepta en `q` una clave entregada por Interbook.",
+    "`link` es la dirección de la etiqueta: se descarga con un GET y es un PDF. `linkTracking` es la página de seguimiento del envío.",
     "La etiqueta puede no existir apenas se crea el pedido. En ese caso el estado es `Orden inexistente o no generada!` y la llamada se corta: no sigue con el resto del array."
   ],
   "notes": [
     {
       "tone": "note",
       "title": "Llamada recomendada",
-      "text": "Usá `POST /api/wms/Getlabel` con el mismo token del alta, sin los segmentos `q` ni `t`. `q` es una clave interna. Si `t` viene informado (cualquier entero), la API no manda el id de usuario del token al leer la etiqueta y, cuando todavía no hay id de etiqueta, la genera por otro camino."
+      "text": "Usá `POST /api/wms/Getlabel` con el mismo token del alta, sin `q` ni `t`. Si `t` viene informado, la API no usa el usuario del token para buscar la etiqueta: solo manda la clave `q`."
+    },
+    {
+      "tone": "warning",
+      "title": "El tamaño no se elige con t",
+      "text": "`t` se definió para el tamaño de la etiqueta: `0` para 10 × 8 cm y `1` para 10 × 15 cm. La implementación actual no lee ese valor: cuando `t` viene informado y hay que generar la etiqueta, usa siempre el tipo 1. Si necesitás otro tamaño, confirmalo con Interbook."
     },
     {
       "tone": "warning",
@@ -28,8 +34,8 @@
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
-    { "name": "q", "in": "path", "type": "string", "required": "no", "description": "Primer segmento opcional: `/api/wms/Getlabel/{q}`. Clave interna. No la uses si tenés token." },
-    { "name": "t", "in": "path", "type": "integer", "required": "no", "description": "Segundo segmento opcional: `/api/wms/Getlabel/{q}/{t}`. Si está presente, cambia el camino de generación. El valor numérico no selecciona un formato documentado." },
+    { "name": "q", "in": "query", "type": "string", "required": "no", "description": "Clave entregada por Interbook, para llamar sin token. No la uses si tenés token. También se acepta como segmento: `/api/wms/Getlabel/{q}`." },
+    { "name": "t", "in": "query", "type": "integer", "required": "no", "description": "Tamaño de la etiqueta, `0` o `1`. Hoy el valor no cambia el resultado: ver la advertencia. También se acepta como segundo segmento: `/api/wms/Getlabel/{q}/{t}`." },
     { "name": "deliveryNumber", "in": "body", "type": "string", "required": "yes", "description": "Número externo del pedido. El body es un array de estos objetos." }
   ],
   "request": [ { "deliveryNumber": "PED-DEMO-0001" } ],

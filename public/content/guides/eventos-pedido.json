@@ -6,17 +6,17 @@
   "blocks": [
     {
       "type": "p",
-      "text": "Estos son los eventos de pedido que el sistema marca para informar a terceros. Sirven para interpretar el historial de [Consultar tracking](#/track). Los estados son otro dato: ver el final de esta página."
+      "text": "Estos son los eventos de pedido que el sistema marca para informar a terceros, más los que no tienen esa marca y se vieron en respuestas de la API. Sirven para interpretar el historial de [Consultar tracking](#/track). Los estados son otro dato: ver el final de esta página."
     },
     {
       "type": "callout",
-      "tone": "warning",
-      "title": "A confirmar",
-      "text": "La API no declara qué texto llega en `Evento` ni si `idEvento` es el id de esta tabla: los dos salen del procesamiento. El nombre externo es el que está pensado para terceros. Confirmá con Interbook antes de mapear por texto o por id."
+      "tone": "note",
+      "title": "Mapeá por id",
+      "text": "En el historial de tracking observado, `idEvento` es el id de estas tablas y `Evento` es el texto de la columna Evento, no el nombre externo. Hay nombres que se repiten en eventos distintos, así que conviene usar el id. Los dos salen del procesamiento: la API no los declara."
     },
     {
       "type": "p",
-      "text": "[Consultar pedidos](#/get-orders) también devuelve eventos, en `events`. En el ejemplo de esa página, `eventName` coincide con la columna Evento, y aparece uno que no está en esta lista: `Bloqueo por COT`. Tu integración tiene que tolerar eventos no listados."
+      "text": "[Consultar pedidos](#/get-orders) también devuelve eventos, en `events`. Ahí no viene el id: `eventName` coincide con la columna Evento y `code` es una clave de texto, como `PED_EMPAQUETADO`."
     },
     {
       "type": "callout",
@@ -158,6 +158,20 @@
         ["2225", "Pedido Controlado", "El pedido fue controlado para salida.", "—"]
       ]
     },
+    { "type": "h2", "text": "Eventos sin marca para terceros" },
+    { "type": "p", "text": "Estos eventos no están marcados para informar a terceros, pero igual llegaron en respuestas de la API. Puede haber otros: tu integración tiene que tolerar ids y nombres no listados." },
+    {
+      "type": "table",
+      "headers": ["id", "Evento", "Descripción", "Dónde se vio"],
+      "rows": [
+        ["1448", "Pedido Creado", "El pedido fue creado.", "Consultar pedidos"],
+        ["2226", "Pedido recolectado de cliente", "Se confirmó la recolección en el cliente.", "Tracking"],
+        ["1519", "El remito fue impreso", "Se confirma la impresión del remito.", "Consultar pedidos"],
+        ["2231", "La etiqueta de empaque fue impresa", "—", "Tracking"],
+        ["2294", "Bloqueo por COT", "El pedido queda bloqueado después del empaquetado hasta que se genere el COT.", "Consultar pedidos"],
+        ["233", "Pedido Rendido.", "—", "Tracking"]
+      ]
+    },
     {
       "type": "h2",
       "text": "Estados del pedido"
@@ -170,7 +184,7 @@
       "type": "callout",
       "tone": "warning",
       "title": "Listado pendiente de confirmación",
-      "text": "Falta confirmar qué estados se van a documentar. Por ahora, el único valor que muestra esta documentación es `PENDIENTE_REMITO`, en el ejemplo de [Consultar pedidos](#/get-orders). No lo tomes como una lista completa ni deduzcas el estado a partir de un evento."
+      "text": "Falta confirmar qué estados se van a documentar. Por ahora, los valores observados en respuestas de [Consultar pedidos](#/get-orders) son `PENDIENTE_REMITO` y `ENVIADO_PROCESAR_IB`, sin una definición confirmada de cada uno. No los tomes como una lista completa ni deduzcas el estado a partir de un evento."
     }
   ]
 }

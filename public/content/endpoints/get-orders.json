@@ -24,9 +24,9 @@
   ],
   "parameters": [
     { "name": "deliveryNumber", "in": "body", "type": "string", "required": "no", "description": "Número externo del pedido." },
-    { "name": "dateFrom", "in": "body", "type": "string", "required": "no", "description": "Fecha desde. El formato no está definido en la API." },
-    { "name": "dateTo", "in": "body", "type": "string", "required": "no", "description": "Fecha hasta. El formato no está definido en la API." },
-    { "name": "page", "in": "body", "type": "integer", "required": "no", "description": "Página. Default `1`. La API no documenta el tamaño de página." }
+    { "name": "dateFrom", "in": "body", "type": "string", "required": "no", "description": "Fecha desde, en ISO 8601: `2026-11-27T00:00:00.000`. La API no valida el formato." },
+    { "name": "dateTo", "in": "body", "type": "string", "required": "no", "description": "Fecha hasta, con el mismo formato." },
+    { "name": "page", "in": "body", "type": "integer", "required": "no", "description": "Página. Default `1`. Para traer todos los pedidos, avanzá de a una hasta que `response` venga vacío: la respuesta no informa el total ni el tamaño de página." }
   ],
   "request": {
     "deliveryNumber": "PED-DEMO-0001",
@@ -119,6 +119,18 @@
               { "type": "OTRO", "document": "PED-DEMO-0001" },
               { "type": "PEDIDO_CLIENTE", "document": "PED-DEMO-0001" }
             ],
+            "delivery_note": [
+              {
+                "type": "R",
+                "serie": "0001",
+                "number": 1234,
+                "date": "2026-12-14T12:30:00",
+                "items": [
+                  { "code": "ART-DEMO-01", "description": "Artículo de ejemplo", "qty": 2 },
+                  { "code": "ART-DEMO-02", "description": "Segundo artículo de ejemplo", "qty": 10 }
+                ]
+              }
+            ],
             "stock_movements": [
               {
                 "code": "ART-DEMO-01",
@@ -210,8 +222,10 @@
   ],
   "considerations": [
     "`filters` repite el body ya ligado, incluidos los null.",
-    "En un pedido encontrado, el procedimiento puede incluir `status`, domicilio, transporte, `details`, `boxes`, `documents`, `stock_movements` y `events`. Esos nombres no están declarados en C#.",
-    "`status` es el estado del pedido. La API no publica la lista de valores posibles. Ver [Eventos del pedido](#/eventos-pedido).",
+    "En un pedido encontrado, el procedimiento puede incluir `status`, domicilio, transporte, `details`, `boxes`, `documents`, `delivery_note`, `stock_movements` y `events`. Esos nombres no están declarados en C#. `boxes`, `documents` y `delivery_note` se observaron también en null.",
+    "`delivery_note` trae los remitos del pedido, cada uno con `type`, `serie`, `number`, `date` e `items`. En `documents`, los remitos aparecen con tipo `REMITO` o `REMITO_IMPRESO`.",
+    "`status` es el estado del pedido. La API no publica la lista de valores posibles. Los observados están en [Eventos del pedido](#/eventos-pedido).",
+    "Los nombres y tipos no siempre son los del alta: acá el domicilio trae `taxIdType`, los contactos traen `type` como texto (`EMAIL`, `TELEFONO`) y los indicadores vienen en `0` o `1`.",
     "El historial por código de seguimiento es [track](#/track). Esta consulta filtra por `deliveryNumber`, no por `codigoTracking`."
   ]
 }

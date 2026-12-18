@@ -8,13 +8,13 @@
     {
       "type": "ol",
       "items": [
-        "Pedí a Interbook el usuario, la contraseña y el `serviceCode`.",
+        "Pedí a Interbook el usuario y la contraseña, y elegí el `serviceCode` de tu operación en [Alta sincrónica](#/express-orders).",
         "Obtené el token con [login](#/login). Confirmá que el cuerpo no sea `Wrong username/password.`.",
         "Creá el pedido con [expressOrders](#/express-orders). Es la alta que espera a que el pedido exista y devuelve `id`, `uid` y `trackingCode`.",
-        "Revisá cada elemento de la respuesta. El pedido quedó creado si trae `id` y `trackingCode` y `messages` es null.",
+        "Revisá cada elemento de la respuesta. El pedido quedó creado si trae `id` y `trackingCode`, y `messages` es null o tiene `code` en `0`.",
         "Persistí `deliveryNumber`, `id`, `uid` y `trackingCode`.",
         "Consultá eventos con [track](#/track). El body lleva `codigoTracking` con el `trackingCode` del alta. El número de tu pedido no sirve para el historial.",
-        "Si necesitás anular, usá [cancelOrder](#/cancel-order) con el mismo `deliveryNumber`.",
+        "Si necesitás anular, usá [cancelOrder](#/cancel-order) con el mismo `deliveryNumber`. Se anuló si `resultado` es `0`.",
         "La etiqueta puede no existir en el momento del alta. [Getlabel](#/get-label) lo indica con `Orden inexistente o no generada!`."
       ]
     },
@@ -40,7 +40,7 @@
     {
       "type": "ul",
       "items": [
-        "Tengo usuario, contraseña y `serviceCode` entregados por Interbook.",
+        "Tengo el usuario y la contraseña que entrega Interbook, y sé qué `serviceCode` corresponde a mi operación.",
         "Renuevo el token antes del vencimiento y no pido uno por cada consulta.",
         "Uso un `deliveryNumber` único por pedido y no reutilizo el de un pedido anterior.",
         "No envío `lotName` en los pedidos habituales.",

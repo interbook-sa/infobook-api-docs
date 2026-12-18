@@ -73,6 +73,13 @@
       "items": [
         { "type": "endpoint", "id": "get-ingresos" }
       ]
+    },
+    {
+      "id": "webhook",
+      "title": "Webhook",
+      "items": [
+        { "type": "endpoint", "id": "webhook-data" }
+      ]
     }
   ]
 }

@@ -15,12 +15,12 @@
     {
       "tone": "danger",
       "title": "Importante",
-      "text": "Los rechazos de negocio también llegan con HTTP 200. Un pedido se generó si el elemento trae `id` y `trackingCode` y `messages` es null."
+      "text": "Los rechazos de negocio también llegan con HTTP 200. Un pedido se generó si el elemento trae `id` y `trackingCode`, y `messages` es null o tiene `code` en `0`."
     },
     {
       "tone": "warning",
       "title": "A confirmar",
-      "text": "La API solo exige `serviceCode` y `deliveryNumber`, más los cuatro campos del domicilio si lo enviás. Según tu servicio, Infobook puede necesitar destino, detalle o bultos para generar el pedido."
+      "text": "La API solo exige `serviceCode` y `deliveryNumber`, más los cuatro campos del domicilio si lo enviás. Según tu servicio, Infobook puede necesitar destino, detalle o bultos para generar el pedido. La guía es la tabla Qué enviar según la operación, al final de esta página."
     },
     {
       "tone": "warning",
@@ -33,57 +33,110 @@
     { "name": "Content-Type", "required": true, "description": "`application/json`." }
   ],
   "parameters": [
-    { "name": "serviceCode", "in": "body", "type": "string", "required": "yes", "description": "Código de servicio entregado por Interbook." },
-    { "name": "deliveryNumber", "in": "body", "type": "string", "required": "yes", "description": "Número de pedido de tu sistema. Tiene que ser único: no reutilices el de un pedido anterior ni lo repitas dentro de la misma llamada. También identifica el elemento en la respuesta." },
-    { "name": "urgent", "in": "body", "type": "boolean", "required": "no", "description": "Pedido urgente. Si se omite, se envía `false`." },
-    { "name": "payment", "in": "body", "type": "boolean", "required": "no", "description": "Indicador de pago. Default `false`." },
-    { "name": "blockDelivery", "in": "body", "type": "boolean", "required": "no", "description": "Bloqueo de entrega. Default `false`." },
-    { "name": "export", "in": "body", "type": "boolean", "required": "no", "description": "Indicador de exportación. Default `false`." },
-    { "name": "pickup", "in": "body", "type": "boolean", "required": "no", "description": "Indicador de retiro. Default `false`." },
-    { "name": "dispatchDate", "in": "body", "type": "datetime", "required": "recommended", "description": "Fecha de despacho en ISO 8601. Si se omite, se transmite `0001-01-01T00:00:00`." },
-    { "name": "legalValue", "in": "body", "type": "decimal", "required": "recommended", "description": "Valor declarado. Si se omite, se transmite `0`." },
-    { "name": "destinationAddress", "in": "body", "type": "Domicilio", "required": "recommended", "description": "Domicilio de destino. Si lo enviás, `name`, `street`, `city` y `state` pasan a ser obligatorios. En una [devolución](#/devoluciones) habitual se omite." },
-    { "name": "originAddress", "in": "body", "type": "Domicilio", "required": "no", "description": "Domicilio de origen. Misma regla: si está presente, exige `name`, `street`, `city` y `state`. En una [devolución](#/devoluciones) es la dirección donde se retira la mercadería." },
-    { "name": "transport", "in": "body", "type": "Transporte", "required": "no", "description": "Datos de transporte. La API no lo exige." },
-    { "name": "originTransport", "in": "body", "type": "Transporte", "required": "no", "description": "Transporte de origen." },
+    { "name": "serviceCode", "in": "body", "type": "string", "required": "yes", "description": "Código de la operatoria. `00034`: pedido con stock. `00035`: crossdocking, solo envío. `00036`: crossdocking, retiro y envío. `00037`: orden de retiro. Qué enviar con cada uno está al final de esta página." },
+    { "name": "deliveryNumber", "in": "body", "type": "string", "required": "yes", "description": "Número de remito o de pedido de tu sistema. Tiene que ser único: no reutilices el de un pedido anterior ni lo repitas dentro de la misma llamada. También identifica el elemento en la respuesta." },
+    { "name": "urgent", "in": "body", "type": "boolean", "required": "no", "description": "`true` si el pedido es urgente, `false` si es normal. Si se omite, se envía `false`." },
+    { "name": "payment", "in": "body", "type": "boolean", "required": "no", "description": "`true` si Interbook tiene que hacer una cobranza en tu nombre al entregar. Antes tenés que haberle entregado a Interbook un talonario de recibos. Default `false`." },
+    { "name": "blockDelivery", "in": "body", "type": "boolean", "required": "no", "description": "`true`: una vez preparado, el pedido espera en la zona de despacho hasta que confirmes el envío. `false`: se despacha lo antes posible. Default `false`." },
+    { "name": "export", "in": "body", "type": "boolean", "required": "no", "description": "`true` si el pedido lleva el armado especial de exportación, `false` si la entrega es local. Default `false`." },
+    { "name": "pickup", "in": "body", "type": "boolean", "required": "no", "description": "`true`: el pedido queda almacenado hasta que lo retiren en un depósito de Interbook. `false`: se despacha. Default `false`." },
+    { "name": "dispatchDate", "in": "body", "type": "datetime", "required": "recommended", "description": "Fecha en la que querés que se despache, en ISO 8601: `2026-11-27T00:00:00`. No uses el formato compacto `20261127`. Si se omite, se transmite `0001-01-01T00:00:00`." },
+    { "name": "legalValue", "in": "body", "type": "decimal", "required": "recommended", "description": "Valor declarado del pedido, en pesos. Informalo siempre: la API no lo valida y, si se omite, transmite `0`." },
+    { "name": "destinationAddress", "in": "body", "type": "Domicilio", "required": "recommended", "description": "Dónde se entrega la mercadería. Si no lo enviás, la mercadería va del origen a tu stock en los depósitos de Interbook. Si lo enviás, `name`, `street`, `city` y `state` pasan a ser obligatorios. En una [devolución](#/devoluciones) habitual se omite." },
+    { "name": "originAddress", "in": "body", "type": "Domicilio", "required": "no", "description": "Dónde se retira la mercadería. Si no lo enviás, sale de tu stock en los depósitos de Interbook. Si está presente, exige `name`, `street`, `city` y `state`. En una [devolución](#/devoluciones) es la dirección donde se retira la mercadería." },
+    { "name": "transport", "in": "body", "type": "Transporte", "required": "no", "description": "Expreso al que Interbook tiene que entregar el pedido, si necesitás uno en particular. Si no lo enviás, Interbook se encarga del despacho y la distribución. Los campos están en Transporte, más abajo." },
+    { "name": "originTransport", "in": "body", "type": "Transporte", "required": "no", "description": "Transporte u opciones de recepción de la mercadería. Solo para órdenes de retiro y crossdocking." },
     { "name": "documents", "in": "body", "type": "Documento[]", "required": "no", "description": "Documentos asociados. Ver [modelos](#/modelos)." },
-    { "name": "notes", "in": "body", "type": "Nota[]", "required": "no", "description": "Notas. `type` es un entero cuyo catálogo no está en la API." },
-    { "name": "details", "in": "body", "type": "Detalle[]", "required": "recommended", "description": "Líneas del pedido. La API no rechaza un alta sin líneas. Los campos están en Detalle, más abajo." },
-    { "name": "boxes", "in": "body", "type": "Bulto[]", "required": "recommended", "description": "Bultos. En el alto, ancho y largo, el largo se llama `lenght`." }
+    { "name": "notes", "in": "body", "type": "Nota[]", "required": "no", "description": "Observaciones para distintos sectores. Los tipos están en Nota, más abajo." },
+    { "name": "details", "in": "body", "type": "Detalle[]", "required": "recommended", "description": "Artículos del pedido. Enviá al menos uno si el pedido mueve stock: la API no rechaza un alta sin líneas, así que controlalo antes. Los campos están en Detalle, más abajo." },
+    { "name": "boxes", "in": "body", "type": "Bulto[]", "required": "recommended", "description": "Bultos cerrados, con el código de cada uno. Solo para crossdocking. Los campos están en Bulto, más abajo." }
   ],
   "groups": [
     {
       "title": "Domicilio",
-      "description": "Aplica a `destinationAddress` y `originAddress`. El departamento se envía como `apartment`: la API lo copia al campo `appartment` antes de persistir el pedido.",
+      "description": "Aplica a `destinationAddress` y `originAddress`. El departamento se envía como `apartment`: la API lo copia al campo `appartment` antes de persistir el pedido. `name`, `street`, `city` y `state` son obligatorios aunque el domicilio ya se haya usado en otro pedido.",
       "parameters": [
-        { "name": "name", "in": "body", "type": "string", "required": "if-present", "description": "Nombre o razón social." },
+        { "name": "name", "in": "body", "type": "string", "required": "if-present", "description": "Nombre completo o razón social del destino, el transporte o la ubicación." },
         { "name": "street", "in": "body", "type": "string", "required": "if-present", "description": "Calle." },
         { "name": "city", "in": "body", "type": "string", "required": "if-present", "description": "Ciudad o localidad." },
         { "name": "state", "in": "body", "type": "string", "required": "if-present", "description": "Provincia o estado." },
-        { "name": "number", "in": "body", "type": "integer", "required": "no", "description": "Altura. Default 0." },
+        { "name": "number", "in": "body", "type": "integer", "required": "no", "description": "Altura exacta. Es un entero: si no la tenés, omitila en lugar de enviar null. Default 0." },
         { "name": "floor", "in": "body", "type": "string", "required": "no", "description": "Piso." },
         { "name": "apartment", "in": "body", "type": "string", "required": "no", "description": "Departamento. Nombre que debe usar el cliente." },
-        { "name": "zip4", "in": "body", "type": "integer", "required": "recommended", "description": "Código postal de 4 dígitos. La API no valida el rango." },
-        { "name": "zip8", "in": "body", "type": "string", "required": "no", "description": "Código postal de 8 caracteres." },
+        { "name": "zip4", "in": "body", "type": "integer", "required": "recommended", "description": "Código postal de 4 dígitos, con formato `9999`. La API no valida el rango." },
+        { "name": "zip8", "in": "body", "type": "string", "required": "no", "description": "Código postal de 8 caracteres (CPA), con formato `A9999ABC`." },
         { "name": "country", "in": "body", "type": "string", "required": "no", "description": "País." },
         { "name": "lat", "in": "body", "type": "decimal", "required": "no", "description": "Latitud. Default 0." },
         { "name": "lng", "in": "body", "type": "decimal", "required": "no", "description": "Longitud. Default 0." },
-        { "name": "addressUID", "in": "body", "type": "string", "required": "no", "description": "Identificador de domicilio, si Interbook te lo dio." },
-        { "name": "info", "in": "body", "type": "string", "required": "no", "description": "Información adicional." },
-        { "name": "taxIdtype", "in": "body", "type": "string", "required": "no", "description": "Tipo de identificación tributaria." },
+        { "name": "addressUID", "in": "body", "type": "string", "required": "no", "description": "Clave única con la que tu sistema identifica este domicilio. No reemplaza a los demás campos: si enviás solo `addressUID`, la API rechaza el domicilio." },
+        { "name": "info", "in": "body", "type": "string", "required": "no", "description": "Cualquier dato que ayude a ubicar el domicilio." },
+        { "name": "taxIdtype", "in": "body", "type": "string", "required": "no", "description": "Tipo de identificación tributaria: `CUIT` o `CUIL`. La API no valida el valor." },
         { "name": "taxId", "in": "body", "type": "string", "required": "no", "description": "Número de identificación tributaria." },
-        { "name": "contacts", "in": "body", "type": "Contacto[]", "required": "no", "description": "Contactos. Cada uno tiene `name`, rangos horarios (`range1From`, `range1To`, `range2From`, `range2To`) e `info`: array de `{ type, value }`." }
+        { "name": "contacts", "in": "body", "type": "Contacto[]", "required": "no", "description": "Personas de contacto en ese domicilio. Los campos están en Contacto, más abajo." }
       ]
     },
     {
       "title": "Detalle",
       "description": "Cada elemento de `details`. La API no valida estos campos.",
       "parameters": [
-        { "name": "code", "in": "body", "type": "string", "required": "recommended", "description": "Código del artículo." },
-        { "name": "qty", "in": "body", "type": "number", "required": "recommended", "description": "Cantidad. Si se omite, se transmite `0`." },
-        { "name": "description", "in": "body", "type": "string", "required": "no", "description": "Descripción del artículo." },
+        { "name": "code", "in": "body", "type": "string", "required": "recommended", "description": "Código del artículo, tal como está en el maestro de artículos que tenés en Interbook." },
+        { "name": "qty", "in": "body", "type": "number", "required": "recommended", "description": "Cantidad de unidades. Si se omite, se transmite `0`." },
+        { "name": "description", "in": "body", "type": "string", "required": "no", "description": "Nombre del artículo tal como va a salir impreso en el remito." },
         { "name": "pricePerUnit", "in": "body", "type": "number", "required": "no", "description": "Precio por unidad." },
         { "name": "lotName", "in": "body", "type": "string", "required": "no", "description": "Nombre del lote. Uso excepcional: en la operación habitual no lo envíes. Ver la advertencia sobre lotes al comienzo de esta página." }
+      ]
+    },
+    {
+      "title": "Bulto",
+      "description": "Cada elemento de `boxes`. La API no valida estos campos.",
+      "parameters": [
+        { "name": "height", "in": "body", "type": "integer", "required": "recommended", "description": "Alto, en centímetros." },
+        { "name": "width", "in": "body", "type": "integer", "required": "recommended", "description": "Ancho, en centímetros." },
+        { "name": "lenght", "in": "body", "type": "integer", "required": "recommended", "description": "Profundidad, en centímetros. El campo se escribe así, con esa grafía." },
+        { "name": "gr", "in": "body", "type": "integer", "required": "recommended", "description": "Peso, en gramos." },
+        { "name": "code", "in": "body", "type": "string", "required": "recommended", "description": "Código de barras que identifica el bulto. Tiene que ser único." },
+        { "name": "pallet", "in": "body", "type": "integer", "required": "no", "description": "`0` si es una caja, `1` si es un pallet. Default `0`." },
+        { "name": "pricePerUnit", "in": "body", "type": "number", "required": "no", "description": "Precio por unidad." }
+      ]
+    },
+    {
+      "title": "Transporte",
+      "description": "Aplica a `transport` y `originTransport`. La API no valida estos campos.",
+      "parameters": [
+        { "name": "paymentType", "in": "body", "type": "integer", "required": "recommended", "description": "Quién paga el envío. `0`: lo pagás vos. `1`: lo paga el destinatario al recibir o, en una orden de retiro, el remitente." },
+        { "name": "pickup", "in": "body", "type": "boolean", "required": "no", "description": "`false`: Interbook retira o entrega la mercadería. `true`: Interbook espera que la lleven o la retiren en sus depósitos." },
+        { "name": "address", "in": "body", "type": "Domicilio", "required": "no", "description": "Domicilio del transporte donde Interbook entrega el pedido. Solo si `paymentType` es `1`." }
+      ]
+    },
+    {
+      "title": "Contacto",
+      "description": "Cada elemento de `contacts`. Los horarios son strings con la hora en número: `\"7\"` y `\"20\"` indican de 7 a 20.",
+      "parameters": [
+        { "name": "name", "in": "body", "type": "string", "required": "recommended", "description": "Nombre, apellido o razón social del contacto." },
+        { "name": "range1From", "in": "body", "type": "string", "required": "no", "description": "Hora de inicio del primer rango en que está disponible." },
+        { "name": "range1To", "in": "body", "type": "string", "required": "no", "description": "Hora de fin del primer rango." },
+        { "name": "range2From", "in": "body", "type": "string", "required": "no", "description": "Hora de inicio del segundo rango. `\"0\"` si no hay un segundo rango." },
+        { "name": "range2To", "in": "body", "type": "string", "required": "no", "description": "Hora de fin del segundo rango. `\"0\"` si no hay un segundo rango." },
+        { "name": "info", "in": "body", "type": "Info de contacto[]", "required": "no", "description": "Medios de contacto: `type` y `value`." },
+        { "name": "info[].type", "in": "body", "type": "integer", "required": "recommended", "description": "`1` email, `2` teléfono, `3` celular, `4` teléfono/fax, `5` WhatsApp, `6` Telegram, `7` otro." },
+        { "name": "info[].value", "in": "body", "type": "string", "required": "recommended", "description": "El email, el número o el dato que corresponda al tipo." }
+      ]
+    },
+    {
+      "title": "Nota",
+      "description": "Cada elemento de `notes`.",
+      "parameters": [
+        { "name": "type", "in": "body", "type": "integer", "required": "recommended", "description": "A quién va dirigida. `2`: destinatario. `3`: interna. `4`: empaque. `5`: transporte." },
+        { "name": "note", "in": "body", "type": "string", "required": "recommended", "description": "Texto libre de la observación." }
+      ]
+    },
+    {
+      "title": "Documento",
+      "description": "Cada elemento de `documents`.",
+      "parameters": [
+        { "name": "type", "in": "body", "type": "string", "required": "no", "description": "Tipo de documento. La API no publica los valores admitidos." },
+        { "name": "document", "in": "body", "type": "string", "required": "no", "description": "Identificador o número del documento." },
+        { "name": "amount", "in": "body", "type": "decimal", "required": "no", "description": "Importe." }
       ]
     }
   ],
@@ -158,6 +211,22 @@
     "`roadMapCode` no se informa en esta operación: queda null.",
     "La llamada espera la generación. Puede tardar más que el alta asincrónica.",
     "Los códigos 2001 y 2003 están definidos, pero la condición exacta no está en la API. Ver [errores](#/errores).",
-    "Las devoluciones se dan de alta con esta misma operación y el mismo cuerpo. Qué domicilio enviar en cada caso está en [Alta de devoluciones](#/devoluciones)."
+    "Las devoluciones se dan de alta con esta misma operación y el mismo cuerpo. Qué domicilio enviar en cada caso está en [Alta de devoluciones](#/devoluciones).",
+    "El ejemplo incluye `details` y `boxes` para mostrar la forma de los dos. En un pedido real enviá el que corresponda a tu operación."
+  ],
+  "extraBlocks": [
+    { "type": "h2", "text": "Qué enviar según la operación" },
+    { "type": "p", "text": "El `serviceCode` define la operatoria, y de ella dependen los datos que hacen falta." },
+    {
+      "type": "table",
+      "headers": ["Service code", "Operación", "Domicilios", "Contenido"],
+      "rows": [
+        ["`00034`", "Pedido con stock: la mercadería sale de tu stock en Interbook.", "`destinationAddress`", "`details`, al menos una línea."],
+        ["`00035`", "Crossdocking, solo envío.", "`destinationAddress`", "`boxes`"],
+        ["`00036`", "Crossdocking, retiro y envío.", "`originAddress` y `destinationAddress`", "`boxes`"],
+        ["`00037`", "Orden de retiro: Interbook busca la mercadería y la lleva a tu stock.", "`originAddress`", "`details` si la mercadería entra a tu stock."]
+      ]
+    },
+    { "type": "callout", "tone": "warning", "title": "La API no controla esta tabla", "text": "La validación no compara el `serviceCode` con los domicilios ni con el contenido. Un dato que falte no se rechaza en esta validación. Confirmá con Interbook qué operatorias tenés habilitadas." }
   ]
 }

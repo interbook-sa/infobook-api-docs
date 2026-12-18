@@ -15,5 +15,6 @@ export const VERIFIED_ROUTES = {
   'get-label': ['POST', '/api/wms/Getlabel'],
   documents: ['POST', '/api/wms/Documents'],
   'consignment-details': ['POST', '/api/wms/ConsignmentDetails'],
-  'get-ingresos': ['POST', '/api/wms/getIngresos']
+  'get-ingresos': ['POST', '/api/wms/getIngresos'],
+  'webhook-data': ['POST', '/api/Webhook/wh']
 };
